@@ -65,7 +65,7 @@
 
       { target: '#weekBtn', week: true,
         onEnter: () => { const s = cafe(), m = M.marketShares(W(), 'kampus', 'kahve'); ui.ctx.shareBefore = Math.round(s.lw.sold / Math.max(1, m.D) * 100); ui.ctx.p2 = Math.round(s.profit); M.forceEntrant(W(), 'kampus', 'kahve', 'Poyraz Kahve'); },
-        text: () => 'Fiyat artışı kaybettiğin müşteriyi ancak karşıladı: kâr ' + money(ui.ctx.p1) + ' → ' + money(ui.ctx.p2) + '. Asıl haber şu: kâr ettiğimizi gören Poyraz Kahve yanına açıldı, üstelik senden ucuz satıyor. Haritada Kampüs\'e yeni bir bina dikildi. Haftayı bitir ve ne olduğuna bak.' },
+        text: () => 'Fiyat artışı kaybettiğin müşteriyi ancak karşıladı: kâr ' + money(ui.ctx.p1) + ' → ' + money(ui.ctx.p2) + '. Asıl haber şu: kâr ettiğimizi gören Poyraz Kahve yanına açıldı, üstelik senden ucuz satıyor. Haritada Kampüs\'te yeni bir dükkân belirdi. Haftayı bitir ve ne olduğuna bak.' },
 
       { tab: 'semt', sel: 'kampus', target: '#shares', btn: 'Anladım',
         text: () => { const s = cafe(), m = M.marketShares(W(), 'kampus', 'kahve'), now = Math.round(s.lw.sold / Math.max(1, m.D) * 100); return 'Bu çubuk Kampüs\'teki kahve pastası. Poyraz gelince payın %' + ui.ctx.shareBefore + ' → %' + now + ', haftalık kârın ' + money(ui.ctx.p2) + ' → ' + money(s.profit) + ' oldu. Pazar dengesi budur: kâr görünen yere rakip gelir, pasta bölünür, fiyatlar iner. Şimdi karşılık verelim.'; } },

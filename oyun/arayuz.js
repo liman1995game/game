@@ -5,7 +5,10 @@
    ============================================================ */
 (function () {
   'use strict';
-  const M = window.LimanMotor, S = window.LimanSaat, MAP = window.LimanHarita;
+  const M = window.LimanMotor, S = window.LimanSaat;
+  /* iki harita aynı dili konuşur: 3D şehir (varsayılan) ve klasik çizim harita (yedek) */
+  const MAP2 = window.LimanHarita, MAP3 = window.LimanSehir3D;
+  let MAP = MAP2, view = '2d';
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = M.fmt;
@@ -58,7 +61,7 @@
   function boot() {
     const r = M.init();
     if (r.errors.length) { const b = $('#errbar'); b.hidden = false; b.innerHTML = '<b>Veri dosyalarında sorun var.</b> Oyun açılıyor ama şunları düzelt: ' + r.errors.map(esc).join(' · ') + ' <a href="takvim.html">Takvimde gör</a>'; }
-    MAP.mount($('#map'), { onSelect: selectPlate, esc });
+    initView();
     TUT = window.LimanCiraklik(uiApi);
     bindEvents();
     loadLive();
@@ -108,8 +111,7 @@
     renderAll();
     if (!W()) {
       /* sezon başlamadan: arkada limanın ilk hâli görünür */
-      const pw = M.createWorld({ mode: 'canli', seed: Number(C().A.dunyaTohumu) || 1995, season: 1, name: playerName() });
-      MAP.draw(pw, { sel: null, H: 10, fixedDay: true, preview: true, secPerHour: 112 });
+      drawPreview();
       renderClock();
     }
     renderMenu();
@@ -125,6 +127,8 @@
     const ss = Object.keys(c.seasons);
     $('#career').innerHTML = '<b>Unvanın:</b> ' + esc(d.title) + ' (beceri seviyesi ' + d.total + '). ' + (ss.length ? ss.length + ' sezon oynadın, en iyi şehir sırası #' + Math.min.apply(null, ss.map(k => c.seasons[k].rank || 99)) + '.' : 'Madalyaların ve becerilerin bu tarayıcıda saklanır; sezonlar arasında kalır.');
     $('#testBox').hidden = !S.testSpeed();
+    $('#verLbl').textContent = 'Sürüm ' + (window.LIMAN_SURUM || '?');
+    $('#viewBox').hidden = !can3D();
     updateMenuClock();
   }
   function updateMenuClock() {
@@ -206,6 +210,59 @@
       if (ups.length) { const u = ups[ups.length - 1], sk = C().dev.skills.find(s => s.id === u.skill); toast((sk ? sk.ad : u.skill) + ' becerin ' + u.up + '. seviyeye çıktı! ' + (sk ? sk.aciklama : '')); }
       w.devLog = [];
     }
+  }
+  /* ---------- harita görünümü: 3D ya da klasik ---------- */
+  function can3D() { return !!(MAP3 && MAP3.supported()); }
+  function want3D() {
+    const q = location.search;
+    if (/[?&]harita=(klasik|2d)/.test(q)) return false;
+    if (/[?&]harita=3d/.test(q)) return true;
+    return settings.harita !== '2d';
+  }
+  function mount3D() {
+    if (MAP3.mounted()) return !MAP3.failed();
+    try { MAP3.mount($('#map3d'), { onSelect: selectPlate, esc, onView: v => setView(v, true), onFail: on3DFail }); return true; }
+    catch (e) { console.error(e); return false; }
+  }
+  function on3DFail() {
+    useView('2d'); redrawMap();
+    toast('3D şehir bu cihazda sorun çıkardı; klasik haritaya geçildi. Menüden tekrar deneyebilirsin.');
+  }
+  function useView(v) {
+    view = v; MAP = v === '3d' ? MAP3 : MAP2;
+    $('#map').style.display = v === '3d' ? 'none' : '';
+    $('#map3d').hidden = v !== '3d';
+    if (MAP2.pause) MAP2.pause(v === '3d');
+    if (MAP3 && MAP3.mounted()) MAP3.pause(v !== '3d');
+    $('#to3d').hidden = v === '3d' || !can3D();
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  }
+  function initView() {
+    MAP2.mount($('#map'), { onSelect: selectPlate, esc });
+    if (!(can3D() && want3D())) { useView('2d'); return; }
+    /* 3D şehir ilk ekrandan sonra kurulur; kurulana kadar harita alanında kısa bir yazı görünür */
+    $('#map').style.display = 'none'; $('.mapwrap').classList.add('loading3d');
+    setTimeout(() => {
+      $('.mapwrap').classList.remove('loading3d');
+      if (mount3D()) useView('3d'); else useView('2d');
+      redrawMap();
+    }, 40);
+  }
+  function setView(v, save) {
+    if (v === '3d' && (!can3D() || !mount3D())) { toast('3D şehir bu cihazda açılamıyor; klasik harita kullanılıyor.'); v = '2d'; }
+    useView(v);
+    if (save) { settings.harita = v; ls('ayar', settings); }
+    redrawMap();
+  }
+  function redrawMap() {
+    const w = W();
+    if (w) { MAP.draw(w, mapState()); if (mode !== 'egitim' && clk && !clk.before) MAP.setTime(clk.H, false); }
+    else if (mode === 'menu') drawPreview();
+    applyTut(false);
+  }
+  function drawPreview() {
+    const pw = M.createWorld({ mode: 'canli', seed: Number(C().A.dunyaTohumu) || 1995, season: 1, name: playerName() });
+    MAP.draw(pw, { sel: null, H: 10, fixedDay: true, preview: true, secPerHour: 112 });
   }
   function mapState() {
     const live = mode !== 'egitim';
@@ -635,7 +692,8 @@
     if (e.target.closest('#coach') || e.target.closest('.ov') || e.target.closest('#sndBtn') || e.target.closest('#guideBtn') || e.target.closest('#menuBtn')) return;
     const tg = stepTarget(TUT[tut.i]);
     if (tg && e.target.closest(tg)) return;
-    const pm = tg && tg.match(/data-d="(\w+)"/), hit = e.target.closest('#map [data-d]');
+    if (e.target.closest('.c3d-canvas') || e.target.closest('.c3d-ctl') || e.target.closest('#to3d')) return;
+    const pm = tg && tg.match(/data-d="(\w+)"/), hit = e.target.closest('.mapwrap [data-d]');
     if (pm && hit && hit.getAttribute('data-d') === pm[1]) return;
     e.preventDefault(); e.stopPropagation();
     toast('Önce Necmi Usta\'nın gösterdiği sarı çerçeveli adımı yap.');
@@ -684,6 +742,7 @@
     const A = C().A, P = S.params();
     const sec = [
       ['Saat herkes için aynı', (P.test ? 'Test dünyası ' : 'Sezon 1 ') + S.realDate(P.start) + ' anında başladı; her sezon ' + A.sezonGun + ' gün sürer. Her tarayıcı geçen gerçek süreyi oyun saatine çevirir: bir oyun saati yaklaşık ' + S.duration(P.msPerHour) + ', bir oyun günü ' + S.duration(P.msPerHour * 24) + ', bir hafta ' + S.duration(P.msPerHour * 168) + '. Sen yokken de saat akar; maaşlar yatar, sözleşmeler işler.'],
+      ['Harita', 'Sürükleyerek şehri kaydır; sağ tıkla ya da iki parmakla döndür; tekerlekle ya da iki parmakla yakınlaş. Sağ üstteki düğmeler de aynı işi yapar, ⌂ bütün şehri gösterir. Bir semte tıklayınca ayrıntıları açılır. Gece dükkânların vitrini yanar, kapanış saatinde kepenk iner; saat kulesi herkesin gördüğü oyun saatini gösterir. Bilgisayarın zorlanırsa menüden ya da 2D düğmesinden klasik haritaya geçebilirsin.'],
       ['Herkes çalışarak başlar', 'Şehre sözleşmeli çalışan olarak girersin. İlanlardan birine başvur; maaş her hafta kapanışında yatar. Her yeni sektör bilgi defterine bir sayfa ekler. Genelde 3-4 maaşta kahve dükkânını açacak para birikir.'],
       ['Bir saat nasıl geçer', 'Her saat semtteki talep, o saatin yoğunluğuna göre açık dükkânlara dağılır: büfe sabah ve öğlen, video akşam, internet kafe gece dolar. Fiyatı düşük, kalitesi yüksek, markası bilinen dükkân daha çok müşteri çeker. Dükkân doluysa fazla müşteri rakibe gider ya da vazgeçer.'],
       ['Pazar dengesi', 'Kâr görünen pazara rakip gelir ve pasta bölünür. Ucuz kurulan işe rakip daha çabuk gelir. Büyüdükçe genel gider (4. dükkândan sonra), ücret baskısı ve vergi oranı artar; tekel kalıcı olmaz.'],
@@ -756,6 +815,8 @@
     $('#sndBtn').textContent = settings.sound ? 'Ses açık' : 'Ses kapalı';
     $('#coach').addEventListener('click', e => { const b = e.target.closest('[data-coach]'); if (!b) return; const a = ac(); if (a && a.resume) a.resume(); if (b.dataset.coach === 'week') advanceEdu(1); else if (b.dataset.coach === 'month') advanceEdu(4); else goTut(tut.i + 1); });
     $('#goTut').addEventListener('click', () => { modem(); startTutorial(); });
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view, true)));
+    $('#to3d').addEventListener('click', () => setView('3d', true));
     $('#goLive').addEventListener('click', () => { modem(); enterLive(); });
     $('#testReset').addEventListener('click', () => { ['dunya', 'sonGiris', 'baslangic'].forEach(lsDel); try { localStorage.removeItem('liman.v2.test.baslangic'); } catch (e) { } location.reload(); });
     document.querySelectorAll('[data-close]').forEach(() => { });

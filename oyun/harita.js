@@ -19,6 +19,7 @@
   [0.25, 0.5, 0.75].forEach(b => [0.2, 0.4, 0.6, 0.8].forEach(a => SLOTS.push([a, b])));
   SLOTS.sort((p, q) => (p[0] + p[1]) - (q[0] + q[1]) || p[0] - q[0]);
 
+  let paused = false;
   let svg = null, wrap = null, onSelect = null, W = null, ST = {}, lastNight = -1, walkers = [], raf = 0, lastFrame = 0, geo = {}, lrects = [], esc = s => String(s);
 
   function mix(h, w, t) { const a = parseInt(h.slice(1), 16), b = parseInt(w.slice(1), 16); const f = s => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t); return '#' + ((1 << 24) | (f(16) << 16) | (f(8) << 8) | f(0)).toString(16).slice(1); }
@@ -115,7 +116,7 @@
     W = world; ST = state || {};
     const n = ST.fixedDay ? 0 : nightOf(ST.H || 0);
     lastNight = n;
-    wrap.style.background = seaColor(n);
+    if (!paused) wrap.style.background = seaColor(n);
     geo = {}; lrects = [];
     const bySlot = {}; ORDER.forEach(d => { bySlot[d] = world ? world.shops.filter(s => s.district === d).sort((a, b) => a.id - b.id) : []; });
     let s = '<defs><filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
@@ -195,7 +196,7 @@
   /* yürüyen müşteriler: dükkânın o saatteki müşterisiyle orantılı */
   function frame(ts) {
     raf = requestAnimationFrame(frame);
-    if (!svg || !W) return;
+    if (!svg || !W || paused) return;
     const dt = lastFrame ? Math.min(0.1, (ts - lastFrame) / 1000) : 0; lastFrame = ts;
     if (document.hidden) return;
     const layer = svg.querySelector('#walk'); if (!layer) return;
@@ -236,5 +237,6 @@
     if (Math.abs(n - lastNight) > 0.035 && W) draw(W, ST);
   }
 
-  root.LimanHarita = { mount, draw, pulse, setTime, nightOf, PLATES };
+  function pause(flag) { paused = !!flag; if (paused) { walkers.forEach(w => { if (w.el) w.el.remove(); }); walkers = []; } }
+  root.LimanHarita = { mount, draw, pulse, setTime, nightOf, pause, PLATES };
 })(typeof window !== 'undefined' ? window : globalThis);

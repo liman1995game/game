@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Liman 1995</title>
 <meta name="description" content="Liman 1995: 90'ların bir liman şehrinde geçen, saati herkes için aynı akan ücretsiz tarayıcı tycoon oyunu.">
-<meta name="claude:search" content="Liman 1995, 1990'ların kurgusal bir liman şehrinde geçen tarayıcı tycoon oyunu. Global saat herkes için aynı akar; oyuncu sözleşmeli çalışarak başlar, büfe, kahve, video kulübü ve atari salonunda çalışıp 3-4 maaşla kendi kahve dükkânını açar. Necmi Usta'lı çıraklık, kişisel gelişim becerileri, bilgi defteri, gerçek olaylar takvimi ve sezon madalyaları var.">
-<link rel="stylesheet" href="oyun/yazitipleri.css">
-<link rel="stylesheet" href="oyun/stil.css">
+<meta name="claude:search" content="Liman 1995, 1990'ların kurgusal bir liman şehrinde geçen tarayıcı tycoon oyunu. 3D liman şehrinde global saat herkes için aynı akar; oyuncu sözleşmeli çalışarak başlar, büfe, kahve, video kulübü ve atari salonunda çalışıp 3-4 maaşla kendi kahve dükkânını açar. Necmi Usta'lı çıraklık, kişisel gelişim becerileri, bilgi defteri, gerçek olaylar takvimi ve sezon madalyaları var.">
+<link rel="stylesheet" href="oyun/yazitipleri.css?v=0.3.0">
+<link rel="stylesheet" href="oyun/stil.css?v=0.3.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123d55'/%3E%3Cpath d='M6 21h20l-4 6H10z' fill='%23ff4d2e'/%3E%3Cpath d='M16 21V5' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M17 6l8 13h-8z' fill='%23ffc83d'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -39,6 +39,8 @@
 <main class="game">
   <div class="mapwrap">
     <svg id="map" viewBox="-340 -50 680 400" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Liman şehri haritası"></svg>
+    <div class="city3d" id="map3d" hidden></div>
+    <button class="chunky lite to3d" id="to3d" type="button" hidden>3D şehir</button>
     <div class="legend" aria-hidden="true"><span><i style="background:#ff4d2e"></i>Kırmızı bayrak: senin dükkânın</span><span><i style="background:#ffc83d"></i>Yıldız: çalıştığın yer</span></div>
     <div class="coach" id="coach" hidden aria-live="polite"></div>
   </div>
@@ -67,14 +69,17 @@
         <div class="clocknow" id="menuClock"></div>
         <div class="field"><label class="lbl" for="stName">Adın ya da şirketinin adı</label><input type="text" id="stName" maxlength="28" placeholder="Yeni Esnaf" autocomplete="off"></div>
         <div class="field"><label class="chk"><input type="checkbox" id="stSound" checked><span>Ses açık<small>Bağlanırken modem çalar, hafta kapanınca kasa şıngırdar.</small></span></label></div>
+        <div class="field" id="viewBox" hidden><span class="lbl">Harita</span><div class="qseg" role="group" aria-label="Harita görünümü"><button type="button" data-view="3d" aria-pressed="true">3D şehir</button><button type="button" data-view="2d" aria-pressed="false">Klasik</button></div></div>
         <div class="go"><button class="chunky" id="goLive" hidden>Şehre gir</button><button class="chunky" id="goTut">Çıraklığa başla</button></div>
         <p class="note" id="tutNote"></p>
         <div class="career" id="career"></div>
+        <p class="note" id="verLbl" style="margin:10px 0 0"></p>
         <div id="testBox" class="note" hidden style="margin-top:12px">Test modundasın: bu dünya sadece senin tarayıcında ve hızlı akar. <button class="btn alt sm" id="testReset" type="button">Test dünyasını sıfırla</button></div>
       </div>
       <div class="panelbox">
         <h3>Bu sürümde</h3>
         <ul>
+          <li><b>3D liman şehri.</b> Güneş global saatle doğup batar, kapanışta kepenkler iner, saat kulesi herkesin gördüğü saati gösterir. İstersen klasik haritaya geçebilirsin.</li>
           <li><b>Saat herkes için aynı.</b> Sezon belli bir anda başlar; oyunu ne zaman açarsan aç, herkes aynı gün ve saati görür. Bir oyun günü 45 dakika, bir sezon 3 ay.</li>
           <li><b>Sözleşmeli başlangıç.</b> Büfede, kahvede, atari salonunda çalış; her işte o sektörün sırlarını öğren. 3-4 maaşla dükkânını aç.</li>
           <li><b>Kişisel gelişim.</b> Satış, Pazarlık ve Yönetim becerilerin sezondan sezona taşınır.</li>
@@ -109,18 +114,21 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <!-- veri: bu dosyaları düzenleyerek oyunu güncellersin -->
-<script src="veri/ayarlar.js"></script>
-<script src="veri/semtler/semtler.js"></script>
-<script src="veri/sektorler/sektorler.js"></script>
-<script src="veri/olaylar/olaylar.js"></script>
-<script src="veri/isler/isler.js"></script>
-<script src="veri/gelisim/gelisim.js"></script>
-<script src="veri/rakipler/rakipler.js"></script>
+<script src="veri/ayarlar.js?v=0.3.0"></script>
+<script src="veri/semtler/semtler.js?v=0.3.0"></script>
+<script src="veri/sektorler/sektorler.js?v=0.3.0"></script>
+<script src="veri/olaylar/olaylar.js?v=0.3.0"></script>
+<script src="veri/isler/isler.js?v=0.3.0"></script>
+<script src="veri/gelisim/gelisim.js?v=0.3.0"></script>
+<script src="veri/rakipler/rakipler.js?v=0.3.0"></script>
 <!-- oyun: kurallar ve ekran -->
-<script src="oyun/motor.js"></script>
-<script src="oyun/saat.js"></script>
-<script src="oyun/harita.js"></script>
-<script src="oyun/ciraklik.js"></script>
-<script src="oyun/arayuz.js"></script>
+<script src="oyun/surum.js?v=0.3.0"></script>
+<script src="oyun/motor.js?v=0.3.0"></script>
+<script src="oyun/saat.js?v=0.3.0"></script>
+<script src="oyun/harita.js?v=0.3.0"></script>
+<script src="oyun/ciraklik.js?v=0.3.0"></script>
+<script src="oyun/3d/three.min.js?v=0.3.0"></script>
+<script src="oyun/sehir3d.js?v=0.3.0"></script>
+<script src="oyun/arayuz.js?v=0.3.0"></script>
 </body>
 </html>

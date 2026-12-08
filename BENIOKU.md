@@ -4,7 +4,9 @@ Tarayıcıda oynanan, saati herkes için aynı akan bir esnaf oyunu. Kurulum yok
 
 ## Bilgisayarında denemek
 
-Klasördeki `index.html` dosyasına çift tıkla. İnternet bağlantısı gerekmez; yazı tipleri de klasörün içinde.
+Klasördeki `index.html` dosyasına çift tıkla. İnternet bağlantısı gerekmez; yazı tipleri ve 3D kütüphanesi de klasörün içinde.
+
+Harita 3D açılır. Ekran kartı zayıf ya da tarayıcı 3D desteklemiyorsa oyun kendiliğinden klasik haritayla açılır. Elle seçmek için menüdeki "Harita" düğmelerini ya da haritadaki 2D düğmesini kullan. Adresin sonuna `?harita=klasik` eklemek de klasik haritayı açar.
 
 Zamanı hızlı görmek için adresin sonuna `?test=600` ekle (örnek: `.../index.html?test=600`). Bu ayrı bir test dünyası açar ve 600 kat hızlı akar; gerçek oyunu bozmaz. Menüdeki "Test dünyasını sıfırla" düğmesi test dünyasını baştan başlatır.
 
@@ -20,7 +22,9 @@ Zamanı hızlı görmek için adresin sonuna `?test=600` ekle (örnek: `.../inde
 | `veri/gelisim/gelisim.js` | Beceriler, puanlar, unvanlar | Evet |
 | `veri/rakipler/rakipler.js` | Sezon başındaki rakip şirketler | Evet |
 | `takvim.html` | Olayların gerçek hayatta hangi güne denk geldiğini ve dosyalardaki hataları gösterir | Sadece aç ve bak |
-| `oyun/` | Oyunun kuralları, harita ve ekran | Hayır |
+| `oyun/` | Oyunun kuralları, harita ve ekran (`sehir3d.js` 3D şehir, `harita.js` klasik harita, `3d/` 3D kütüphanesi) | Hayır |
+| `oyun/surum.js` | Sürüm numarası; menüde görünür | Sadece yeni sürüm hazırlarken |
+| `SURUMLER.md` | Hangi sürümde ne değişti | Yeni sürümde bir satır ekle |
 
 Her dosyanın başında Türkçe açıklama var. Bir dosyayı değiştirince sayfayı yenilemen yeterli. Yazım hatası yaparsan oyun yine açılır; üstte kırmızı bir şerit hangi satırda sorun olduğunu söyler.
 
@@ -48,6 +52,26 @@ sezonBaslangic: '2027-01-15T20:00:00+03:00',
 ```
 
 Bu an gelmeden oyunu açanlar "Liman henüz uyuyor" yazısını ve geri sayımı görür; o sırada çıraklığı oynayabilirler. Sezon bittiğinde bir sonraki hemen başlar. Yayındaki bir sezonun başlangıcını değiştirirsen herkesin şehri yeni saate göre baştan kurulur.
+
+## Sürüm çıkarmak ve geri almak
+
+Fikir basit: yeni sürümü yüklemeden önce yayındaki hâlin bir kopyasını dal (branch) olarak sakla. Yeni sürümde sorun çıkarsa GitHub Pages'e o dalı yayınlamasını söylersin; birkaç dakikada eski sürüm geri gelir. Kayıtlar etkilenmez.
+
+**Yeni sürüm çıkarmak**
+
+1. Deponun Code sekmesinde sol üstteki dal düğmesine (`main` yazan) tıkla. Kutuya yayındaki sürümün adını yaz, örneğin `v0.2`, ve "Create branch v0.2 from main" satırına tıkla. Bu, şu anki hâlin dondurulmuş kopyası.
+2. Dal düğmesinin yine `main` gösterdiğinden emin ol.
+3. **Add file → Upload files** ile yeni zip'in içindekileri sürükle. Aynı adlı dosyalar güncellenir, yeniler eklenir. Alttaki kutuya "Sürüm 0.3.0: 3D şehir" gibi bir not yaz ve **Commit changes**.
+4. Sağdaki Deployments'ta yeşil tik çıkınca oyunu aç. Menünün altında "Sürüm 0.3.0" yazmalı. Eski sürümü görüyorsan sayfayı Ctrl+F5 (Mac'te Cmd+Shift+R) ile yenile.
+5. İstersen kayıt için **Releases → Draft a new release** ile `v0.3.0` adında bir sürüm notu oluştur ve SURUMLER.md'deki satırları yapıştır.
+
+**Geri almak**
+
+1. **Settings → Pages** bölümünde Branch kutusunu `main` yerine `v0.2` yap ve **Save**.
+2. 1-2 dakika sonra oyun eski sürümle açılır. Oyuncuların kayıtları aynen çalışır.
+3. Sorunu düzelttikten sonra aynı yerden Branch'i tekrar `main` yap.
+
+Her sürümde aynı düzen: yüklemeden önce yayındakinin dalını aç (`v0.3`, `v0.4`...), sonra yeni dosyaları `main`'e yükle.
 
 ## Ücretsiz yayınlamak: GitHub Pages
 
@@ -85,4 +109,4 @@ Güncellemek için aynı projede yeni bir yükleme (Create new deployment) yap v
 
 ## Lisanslar
 
-Yazı tipleri (Bungee, Rubik, VT323) SIL Open Font License 1.1 ile dağıtılır; lisans metinleri `oyun/yazi/` klasöründe.
+Yazı tipleri (Bungee, Rubik, VT323) SIL Open Font License 1.1 ile dağıtılır; lisans metinleri `oyun/yazi/` klasöründe. 3D kütüphanesi three.js MIT lisanslıdır; lisans metni `oyun/3d/` klasöründe.

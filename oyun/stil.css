@@ -296,3 +296,37 @@ body.retro { font-family: 'VT323', monospace; font-size: 18px; }
 body.retro .brand, body.retro .tabc h2, body.retro .dlg h1, body.retro .sign, body.retro .mast, body.retro .report h3, body.retro .chunky { font-family: 'VT323', monospace; }
 body.retro::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.09) 0 1px, transparent 1px 3px); z-index: 40; }
 body.retro .mapwrap { filter: saturate(1.25) contrast(1.05); }
+
+/* ---------- 3D şehir ---------- */
+.city3d { position: absolute; inset: 0; }
+.city3d[hidden] { display: none; }
+.c3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+.c3d-canvas.drag { cursor: grabbing; }
+.c3d-ov { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.c3d-ov > * { position: absolute; left: 0; top: 0; will-change: transform; }
+.lbl3d { pointer-events: auto; display: inline-flex; align-items: baseline; gap: 7px; background: #fff; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 14px; padding: 4px 11px 4px; box-shadow: 0 2px 0 var(--ink); cursor: pointer; white-space: nowrap; font: 12.5px/1.15 'Bungee', sans-serif; }
+.lbl3d span { font: 600 11.5px 'Rubik', sans-serif; color: #3c4b56; }
+.lbl3d.mine { border-color: var(--tom); border-width: 2.5px; }
+.lbl3d.on { background: var(--ink); color: #fff; }
+.lbl3d.on span { color: #fff; }
+.lbl3d.tut-hl { box-shadow: 0 0 0 4px var(--sun), 0 0 0 9px rgba(255, 200, 61, .35); animation: hlb .9s ease-in-out infinite alternate; }
+.c3d-bub { background: #fff; border: 1.5px solid var(--ink); border-radius: 13px; padding: 4px 11px; font: 600 12.5px 'Rubik', sans-serif; color: var(--ink); white-space: nowrap; animation: bub 3.2s ease-out forwards; }
+.c3d-bub::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: #fff; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
+.c3d-coin { font: 700 13px 'Rubik', sans-serif; transform: translate(-50%, -100%); text-shadow: -2px 0 #fff, 2px 0 #fff, 0 -2px #fff, 0 2px #fff, -1px -1px #fff, 1px 1px #fff; animation: rise 2.2s ease-out forwards; will-change: auto !important; }
+.c3d-coin.up { color: var(--good); } .c3d-coin.down { color: var(--bad); }
+@keyframes rise { from { opacity: 0; margin-top: 0; } 15% { opacity: 1; } to { opacity: 0; margin-top: -30px; } }
+.c3d-star[hidden] { display: none; }
+.c3d-ctl { position: absolute; right: 12px; top: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+.c3d-ctl button { width: 38px; height: 36px; border: 2px solid var(--ink); background: #fff; color: var(--ink); border-radius: 9px; box-shadow: 0 2px 0 var(--ink); font: 700 17px/1 'Rubik', sans-serif; padding: 0; }
+.c3d-ctl button:active { transform: translateY(2px); box-shadow: none; }
+.c3d-ctl .v2d { font: 12px 'Bungee', sans-serif; margin-top: 4px; }
+.to3d { position: absolute; right: 12px; top: 10px; z-index: 3; min-height: 36px; padding: 6px 12px; }
+.to3d[hidden] { display: none; }
+@media (max-width: 720px) {
+  .c3d-ctl { top: auto; bottom: 10px; right: 8px; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; max-width: 140px; }
+  .c3d-ctl button { width: 36px; height: 34px; }
+  .c3d-ctl .v2d { margin-top: 0; }
+  body.tut-on .c3d-ctl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .c3d-bub, .c3d-coin { animation-duration: .01s; } }
+.mapwrap.loading3d::after { content: "Şehir kuruluyor..."; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 14px; font: 600 14px 'Rubik', sans-serif; box-shadow: 0 3px 0 var(--ink); }
