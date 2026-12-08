@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liman 1995: Olay takvimi</title>
+<link rel="stylesheet" href="oyun/yazitipleri.css">
+<link rel="stylesheet" href="oyun/stil.css">
+<style>
+  body { overflow: auto; display: block; background: var(--soft); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 18px 60px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  h1 { font: 34px/1 'Bungee', sans-serif; margin: 0; }
+  .box { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 16px 18px; margin: 16px 0; box-shadow: 0 4px 0 var(--ink); }
+  .box h2 { font: 18px 'Bungee', sans-serif; margin: 0 0 8px; }
+  .bad { background: #ffe4dc; }
+  .bad li { margin: 0 0 6px; }
+  .tbl td { vertical-align: top; }
+  .past td { color: var(--mut); }
+  .soon { font-weight: 700; color: var(--tom); }
+  code, pre { font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  pre { background: var(--soft); border-radius: 8px; padding: 10px 12px; overflow: auto; margin: 6px 0; }
+  .seg { display: inline-flex; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 6px 10px; font-size: 13.5px; }
+  .seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Olay takvimi</h1><a class="btn alt" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">Oyuna dön</a></div>
+  <p class="lede">Bu sayfa <code>veri/olaylar/olaylar.js</code> dosyasını okur. Her olayın oyun tarihini ve gerçek hayatta hangi ana denk geldiğini gösterir. Dosyayı düzenleyip bu sayfayı yenilediğinde tablo güncellenir; hata varsa en üstte kırmızı kutuda yazar.</p>
+  <div id="errs"></div>
+  <div class="box">
+    <div class="top"><h2 id="seasonTitle">Sezon</h2><div class="seg" id="seasonSeg"></div></div>
+    <p class="note" id="seasonNote" style="margin-top:0"></p>
+    <table class="tbl stack" id="evTable"><thead><tr><th>Oyun tarihi</th><th>Olay</th><th>Etkisi</th><th>Gerçek an</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="box">
+    <h2>Sektör açılışları</h2>
+    <p class="note" style="margin-top:0">Bunlar <code>veri/sektorler/sektorler.js</code> içindeki <code>acilis</code> tarihlerinden gelir.</p>
+    <table class="tbl stack" id="secTable"><thead><tr><th>Oyun tarihi</th><th>Sektör</th><th>Gerçek an</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="box">
+    <h2>Yeni olay eklemek</h2>
+    <p style="margin-top:0">Dosyada her satır bir olaydır. Dört sütunu dikey çizgiyle ayır: tarih, ad, etki, gazete manşeti.</p>
+    <pre>1997-08 | Yaz konseri | sahil talep %140 3 hafta | Sahilde dev konser: büfelerde kuyruk!</pre>
+    <p class="note">Etkiler: <code>talep %72 30 hafta</code> (bütün şehir), <code>atari talep %150 6 hafta</code> (bir sektör), <code>sahil talep %130 8 hafta</code> (bir semt), <code>atari dalga %160 10 hafta</code> (moda), <code>faiz %48</code>, <code>kriz</code>, <code>-</code> (sadece haber). Birden fazlaysa noktalı virgülle ayır. Süre hafta, ay ya da yıl olabilir.</p>
+  </div>
+</div>
+<script src="veri/ayarlar.js"></script>
+<script src="veri/semtler/semtler.js"></script>
+<script src="veri/sektorler/sektorler.js"></script>
+<script src="veri/olaylar/olaylar.js"></script>
+<script src="veri/isler/isler.js"></script>
+<script src="veri/gelisim/gelisim.js"></script>
+<script src="veri/rakipler/rakipler.js"></script>
+<script src="oyun/motor.js"></script>
+<script src="oyun/saat.js"></script>
+<script>
+(function () {
+  'use strict';
+  const M = window.LimanMotor, S = window.LimanSaat;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const r = M.init(), C = M.config(), now = S.now();
+  if (r.errors.length) document.getElementById('errs').innerHTML = '<div class="box bad"><h2>Düzeltilmesi gerekenler</h2><ul>' + r.errors.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul><p class="note" style="margin:0">Hatalı satırlar oyunda çalışmaz; geri kalan her şey çalışır.</p></div>';
+  let season = now.season;
+  function gameDate(day, h) { const d = M.dayToDate(day); return d.d + ' ' + M.MONTHS[d.m] + ' ' + d.y + (h ? ', ' + String(h).padStart(2, '0') + ':00' : ''); }
+  function when(H) {
+    const ms = S.realTimeOf(season, H), diff = ms - Date.now();
+    return esc(S.realDate(ms)) + '<span class="why ' + (diff > 0 && diff < 86400000 ? 'soon' : '') + '">' + (diff > 0 ? esc(S.duration(diff)) + ' sonra' : 'geçti') + '</span>';
+  }
+  function render() {
+    document.getElementById('seasonTitle').textContent = 'Sezon ' + season;
+    const P = S.params(), st = S.realTimeOf(season, 0);
+    document.getElementById('seasonNote').textContent = 'Sezon ' + season + ' gerçek saatle ' + S.realDate(st) + ' başlar, ' + S.realDate(st + P.seasonMs) + ' biter. Bir oyun günü ' + S.duration(P.msPerHour * 24) + ', bir oyun ayı yaklaşık ' + S.duration(P.msPerHour * 24 * 30) + '.' + (P.test ? ' Test modu açık (×' + P.test + ').' : '');
+    const seg = document.getElementById('seasonSeg');
+    seg.innerHTML = [now.season, now.season + 1].map(k => '<button data-s="' + k + '" aria-pressed="' + (k === season) + '">Sezon ' + k + (k === now.season && !now.before ? ' (şimdi)' : '') + '</button>').join('');
+    const body = document.querySelector('#evTable tbody');
+    const ok = C.events.map(ev => ({ H: ev.H, html: '<tr' + (S.realTimeOf(season, ev.H) < Date.now() ? ' class="past"' : '') + '><td data-l="Oyun tarihi" class="num">' + esc(gameDate(ev.day, ev.H % 24)) + '</td><td data-l="Olay"><b>' + esc(ev.name) + '</b><span class="why">' + esc(ev.news) + '</span></td><td data-l="Etkisi"><code>' + esc(ev.effectText) + '</code></td><td data-l="Gerçek an">' + when(ev.H) + '</td></tr>' }));
+    const bad = (C.eventLines || []).filter(l => !l.ok).map(l => '<tr><td data-l="Oyun tarihi" class="neg">hatalı</td><td data-l="Olay" colspan="3"><code>' + esc(l.raw) + '</code><span class="why neg">' + esc(l.error) + '</span></td></tr>');
+    body.innerHTML = ok.sort((a, b) => a.H - b.H).map(x => x.html).join('') + bad.join('') || '<tr><td colspan="4">Henüz olay yok.</td></tr>';
+    document.querySelector('#secTable tbody').innerHTML = C.sectors.map(sec => ({ sec, H: sec.unlock * 168 })).sort((a, b) => a.H - b.H).map(x => '<tr><td data-l="Oyun tarihi" class="num">' + (x.sec.unlock ? esc((d => M.MONTHS[d.m] + ' ' + d.y)(M.dayToDate(x.sec.unlock * 7 + 6))) : 'Baştan açık') + '</td><td data-l="Sektör"><b>' + esc(x.sec.name) + '</b></td><td data-l="Gerçek an">' + (x.sec.unlock ? when(x.H) : '—') + '</td></tr>').join('');
+  }
+  document.getElementById('seasonSeg').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) { season = Number(b.dataset.s); render(); } });
+  render();
+})();
+</script>
+</body>
+</html>

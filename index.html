@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liman 1995</title>
+<meta name="description" content="Liman 1995: 90'ların bir liman şehrinde geçen, saati herkes için aynı akan ücretsiz tarayıcı tycoon oyunu.">
+<meta name="claude:search" content="Liman 1995, 1990'ların kurgusal bir liman şehrinde geçen tarayıcı tycoon oyunu. Global saat herkes için aynı akar; oyuncu sözleşmeli çalışarak başlar, büfe, kahve, video kulübü ve atari salonunda çalışıp 3-4 maaşla kendi kahve dükkânını açar. Necmi Usta'lı çıraklık, kişisel gelişim becerileri, bilgi defteri, gerçek olaylar takvimi ve sezon madalyaları var.">
+<link rel="stylesheet" href="oyun/yazitipleri.css">
+<link rel="stylesheet" href="oyun/stil.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123d55'/%3E%3Cpath d='M6 21h20l-4 6H10z' fill='%23ff4d2e'/%3E%3Cpath d='M16 21V5' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M17 6l8 13h-8z' fill='%23ffc83d'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">Liman 1995<small id="brandSub">Sezon 1</small></div>
+  <div class="lcd" id="lcd"><b id="lcdTime">--:--</b><span id="lcdDate">&nbsp;</span></div>
+  <div class="weekclose" id="weekClose"></div>
+  <div class="ctl wkctl">
+    <button class="chunky" id="weekBtn" hidden>Haftayı bitir</button>
+    <button class="chunky lite" id="monthBtn" hidden>4 hafta ileri</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>Kasa</span><b class="num" id="hCash">—</b></div>
+    <div class="stat"><span>Şirket değeri</span><b class="num" id="hNw">—</b></div>
+    <div class="stat"><span id="hNetL">Bu hafta</span><b class="num" id="hNet">—</b></div>
+    <div class="stat"><span>Şehirde</span><b class="num" id="hRank">—</b></div>
+  </div>
+  <div class="ctl menuctl">
+    <button class="chunky ghost" id="devChip">Çırak</button>
+    <button class="chunky ghost" id="guideBtn" aria-label="Kılavuz">?</button>
+    <button class="chunky ghost" id="sndBtn" aria-pressed="true">Ses açık</button>
+    <button class="chunky ghost" id="menuBtn">Menü</button>
+  </div>
+</header>
+<div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
+<div class="errbar" id="errbar" role="alert" hidden></div>
+
+<main class="game">
+  <div class="mapwrap">
+    <svg id="map" viewBox="-340 -50 680 400" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Liman şehri haritası"></svg>
+    <div class="legend" aria-hidden="true"><span><i style="background:#ff4d2e"></i>Kırmızı bayrak: senin dükkânın</span><span><i style="background:#ffc83d"></i>Yıldız: çalıştığın yer</span></div>
+    <div class="coach" id="coach" hidden aria-live="polite"></div>
+  </div>
+  <aside class="panel">
+    <div class="report" id="report" aria-live="polite"></div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Paneller">
+      <button data-tab="is" role="tab">İş</button>
+      <button data-tab="semt" role="tab">Semt</button>
+      <button data-tab="dukkan" role="tab">Dükkânlar</button>
+      <button data-tab="soz" role="tab">Sözleşme</button>
+      <button data-tab="sehir" role="tab">Şehir</button>
+      <button data-tab="banka" role="tab">Banka</button>
+      <button data-tab="gelisim" role="tab">Gelişim</button>
+    </nav>
+    <div class="tabc" id="tab" role="tabpanel"></div>
+  </aside>
+</main>
+
+<!-- açılış ekranı -->
+<div class="ov" id="menuOv" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="dlg">
+    <div class="cols">
+      <div>
+        <h1 id="menuTitle">Liman 1995</h1>
+        <p class="sub">Bir liman şehri, beş semt, sekiz yıl. Herkes başkasının dükkânında sözleşmeli çalışarak başlar; birkaç maaşla kendi kahve dükkânını açar.</p>
+        <div class="clocknow" id="menuClock"></div>
+        <div class="field"><label class="lbl" for="stName">Adın ya da şirketinin adı</label><input type="text" id="stName" maxlength="28" placeholder="Yeni Esnaf" autocomplete="off"></div>
+        <div class="field"><label class="chk"><input type="checkbox" id="stSound" checked><span>Ses açık<small>Bağlanırken modem çalar, hafta kapanınca kasa şıngırdar.</small></span></label></div>
+        <div class="go"><button class="chunky" id="goLive" hidden>Şehre gir</button><button class="chunky" id="goTut">Çıraklığa başla</button></div>
+        <p class="note" id="tutNote"></p>
+        <div class="career" id="career"></div>
+        <div id="testBox" class="note" hidden style="margin-top:12px">Test modundasın: bu dünya sadece senin tarayıcında ve hızlı akar. <button class="btn alt sm" id="testReset" type="button">Test dünyasını sıfırla</button></div>
+      </div>
+      <div class="panelbox">
+        <h3>Bu sürümde</h3>
+        <ul>
+          <li><b>Saat herkes için aynı.</b> Sezon belli bir anda başlar; oyunu ne zaman açarsan aç, herkes aynı gün ve saati görür. Bir oyun günü 45 dakika, bir sezon 3 ay.</li>
+          <li><b>Sözleşmeli başlangıç.</b> Büfede, kahvede, atari salonunda çalış; her işte o sektörün sırlarını öğren. 3-4 maaşla dükkânını aç.</li>
+          <li><b>Kişisel gelişim.</b> Satış, Pazarlık ve Yönetim becerilerin sezondan sezona taşınır.</li>
+          <li><b>Gerçek olaylar.</b> Krizler, modalar ve maç günleri takvimden gelir. <a href="takvim.html">Olay takvimi</a></li>
+        </ul>
+        <h3 style="margin-top:14px">Sırada</h3>
+        <ul>
+          <li>Hesaplar ve herkesin aynı ekonomiyi paylaştığı sunucu. Şimdilik saat ortak, ekonomi her tarayıcıda ayrı işliyor.</li>
+          <li>Dil desteği ve güvenlik önlemleri.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="awayOv" role="dialog" aria-modal="true" aria-labelledby="awayTitle" hidden><div class="dlg" id="awayBody" style="max-width:640px"></div></div>
+<div class="ov" id="endOv" role="dialog" aria-modal="true" aria-labelledby="endTitle" hidden><div class="dlg" id="endBody"></div></div>
+<div class="ov" id="guideOv" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden><div class="dlg" id="guideBody" style="max-width:720px"></div></div>
+
+<div class="ov" id="invOv" role="dialog" aria-modal="true" aria-labelledby="invTitle" hidden>
+  <div class="dlg" style="max-width:640px">
+    <h2 id="invTitle">Yeni iş icat et</h2>
+    <p class="sub">Fikrini yaz. AI onu oyunun ekonomi şemasına çevirir, kural motoru dengeler. Bu sezon <b id="invLeft">2</b> hakkın var.</p>
+    <form id="invForm" autocomplete="off">
+      <div class="field"><label class="lbl" for="invIdea">İş fikrin</label><textarea id="invIdea" rows="2" maxlength="80" placeholder="Örneğin: plak da satan kahve dükkânı"></textarea></div>
+      <div class="chips" id="invEx"><button type="button" class="chip" data-ex="Kaset ve plak tamir atölyesi">Kaset ve plak tamir atölyesi</button><button type="button" class="chip" data-ex="Mahalle çamaşırhanesi">Mahalle çamaşırhanesi</button><button type="button" class="chip" data-ex="Fotoğraf banyo stüdyosu">Fotoğraf banyo stüdyosu</button></div>
+      <div class="acts"><button class="btn tom" type="submit" id="invGo">İcat et</button><button class="btn alt" type="button" data-close="invOv">Kapat</button></div>
+    </form>
+    <div id="invOut" aria-live="polite"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!-- veri: bu dosyaları düzenleyerek oyunu güncellersin -->
+<script src="veri/ayarlar.js"></script>
+<script src="veri/semtler/semtler.js"></script>
+<script src="veri/sektorler/sektorler.js"></script>
+<script src="veri/olaylar/olaylar.js"></script>
+<script src="veri/isler/isler.js"></script>
+<script src="veri/gelisim/gelisim.js"></script>
+<script src="veri/rakipler/rakipler.js"></script>
+<!-- oyun: kurallar ve ekran -->
+<script src="oyun/motor.js"></script>
+<script src="oyun/saat.js"></script>
+<script src="oyun/harita.js"></script>
+<script src="oyun/ciraklik.js"></script>
+<script src="oyun/arayuz.js"></script>
+</body>
+</html>
