@@ -21,6 +21,10 @@ Zamanı hızlı görmek için adresin sonuna `?test=600` ekle (örnek: `.../inde
 | `veri/isler/isler.js` | Sözleşmeli iş maaşları ve süreleri | Evet |
 | `veri/gelisim/gelisim.js` | Beceriler, puanlar, unvanlar | Evet |
 | `veri/rakipler/rakipler.js` | Sezon başındaki rakip şirketler | Evet |
+| `veri/odeme/odeme.js` | Nakit ve kart payı, kart komisyonu, POS kirası, soygun riski, çelik kasa, para nakliyesi | Evet |
+| `veri/altin/altin.js` | Altının yıllara göre fiyatı, kuyumcu makası, sezon sonunda servetin altına sayılma oranı | Evet |
+| `veri/gazete/gazete.js` | Liman Postası'nın adı, aylık hava durumu ve seri ilanlar | Evet |
+| `veri/marka/marka.js` | Oyuncunun seçebileceği şirket logoları | Evet, yeni logo eklenebilir |
 | `takvim.html` | Olayların gerçek hayatta hangi güne denk geldiğini ve dosyalardaki hataları gösterir | Sadece aç ve bak |
 | `oyun/` | Oyunun kuralları, harita ve ekran (`sehir3d.js` 3D şehir, `harita.js` klasik harita, `3d/` 3D kütüphanesi) | Hayır |
 | `oyun/surum.js` | Sürüm numarası; menüde görünür | Sadece yeni sürüm hazırlarken |
@@ -42,6 +46,12 @@ TARİH   | ADI          | ETKİSİ                    | GAZETE MANŞETİ
 - Kaydettikten sonra `takvim.html` sayfasını aç: olay listede görünüyorsa ve kırmızı kutu yoksa tamamdır.
 
 Not: Oyunun saati o tarihi çoktan geçtiyse eklediğin olay bu sezon çalışmaz, sonraki sezonda çalışır.
+
+## Altın fiyatı ve gazete ilanları
+
+`veri/altin/altin.js` içindeki `fiyatlar` listesi bir çeyrek altının tarihlere göre fiyatıdır. Aradaki haftalarda fiyat doğrusal değişir; her hafta küçük bir oynama eklenir. Fiyat herkes için aynıdır. Şehir sıralaması altınla yapıldığı için bu listeyi sezon ortasında değiştirmek oyuncuların puanını etkiler; değişikliği sezon başlamadan yap.
+
+`veri/gazete/gazete.js` içindeki `ilanlar` metninde her satır bir seri ilandır: `1998 | CEP TELEFONU tamir edilir...` Yıl, ilanın hangi yıldan itibaren çıkacağıdır; `1995-1999 | ...` yazarsan yalnızca o yıllar arasında çıkar.
 
 ## Sezonun başlangıç anı
 
@@ -105,8 +115,13 @@ Güncellemek için aynı projede yeni bir yükleme (Create new deployment) yap v
 
 - **Ortak ekonomi ve hesaplar.** Saat herkes için aynı, ama şehir her tarayıcıda ayrı hesaplanıyor; kayıtlar o tarayıcıda duruyor. Herkesin aynı şehirde rekabet etmesi için bir sunucu ve hesap sistemi gerekecek; sıradaki büyük adım bu.
 - **Dil desteği.** Metinler şimdilik Türkçe.
+- **Oyuncu soygunu ve tatil modu.** Oyuncuların birbirini soyması ve şirketi askıya almak hesap sistemiyle gelecek; şimdilik yalnızca rakip soygunları var.
 - **Güvenlik önlemleri.** Hile koruması sunucuyla birlikte gelecek; şu an her şey oyuncunun kendi tarayıcısında.
 
 ## Lisanslar
 
 Yazı tipleri (Bungee, Rubik, VT323) SIL Open Font License 1.1 ile dağıtılır; lisans metinleri `oyun/yazi/` klasöründe. 3D kütüphanesi three.js MIT lisanslıdır; lisans metni `oyun/3d/` klasöründe.
+
+## Kod düzeni (geliştirenler için)
+
+Oyunun kodu `oyun/` klasöründe parçalar hâlinde durur: motor `oyun/motor.js` + `oyun/motor/`, arayüz `oyun/arayuz.js` + `oyun/arayuz/`. Dosyaların yükleme sırası `index.html`'dedir. `arac/` klasöründeki küçük Node araçları geliştirme içindir: `node arac/harita.js <sözcük>` bir fonksiyonun hangi dosyada olduğunu gösterir.
