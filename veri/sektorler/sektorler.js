@@ -31,7 +31,7 @@ window.LIMAN = window.LIMAN || {};   // bu satıra dokunma
 LIMAN.sektorler = [
   {
     id: 'kahve', ad: 'Kahve Dükkânı', kisa: 'Kahve',
-    fiyat: 3, maliyet: 0.85, kapasite: 350, kurulum: 4000, talep: 1300, kiraOrani: 0.5,
+    fiyat: 3.5, maliyet: 0.75, kapasite: 350, kurulum: 4000, talep: 1300, kiraOrani: 0.5,
     acilis: '1995-01',
     semtIlgisi: { kampus: 1.4, carsi: 1.3, yeni: 0.9, sanayi: 0.6, sahil: 1.2 },
     cag: [[1995, 0.9], [1998, 1.0], [2000, 1.15], [2002, 1.3], [2009, 1.6]],

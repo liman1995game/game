@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Liman 1995: Olay takvimi</title>
-<link rel="stylesheet" href="oyun/yazitipleri.css?v=0.3.0">
-<link rel="stylesheet" href="oyun/stil.css?v=0.3.0">
+<link rel="stylesheet" href="oyun/yazitipleri.css?v=0.4.2">
+<link rel="stylesheet" href="oyun/stil.css?v=0.4.2">
 <style>
   body { overflow: auto; display: block; background: var(--soft); }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 18px 60px; }
@@ -47,15 +47,33 @@
     <p class="note">Etkiler: <code>talep %72 30 hafta</code> (bütün şehir), <code>atari talep %150 6 hafta</code> (bir sektör), <code>sahil talep %130 8 hafta</code> (bir semt), <code>atari dalga %160 10 hafta</code> (moda), <code>faiz %48</code>, <code>kriz</code>, <code>-</code> (sadece haber). Birden fazlaysa noktalı virgülle ayır. Süre hafta, ay ya da yıl olabilir.</p>
   </div>
 </div>
-<script src="veri/ayarlar.js?v=0.3.0"></script>
-<script src="veri/semtler/semtler.js?v=0.3.0"></script>
-<script src="veri/sektorler/sektorler.js?v=0.3.0"></script>
-<script src="veri/olaylar/olaylar.js?v=0.3.0"></script>
-<script src="veri/isler/isler.js?v=0.3.0"></script>
-<script src="veri/gelisim/gelisim.js?v=0.3.0"></script>
-<script src="veri/rakipler/rakipler.js?v=0.3.0"></script>
-<script src="oyun/motor.js?v=0.3.0"></script>
-<script src="oyun/saat.js?v=0.3.0"></script>
+<script src="veri/ayarlar.js?v=0.4.2"></script>
+<script src="veri/semtler/semtler.js?v=0.4.2"></script>
+<script src="veri/sektorler/sektorler.js?v=0.4.2"></script>
+<script src="veri/olaylar/olaylar.js?v=0.4.2"></script>
+<script src="veri/isler/isler.js?v=0.4.2"></script>
+<script src="veri/isler/ekisler.js?v=0.4.2"></script>
+<script src="veri/isler/mesai.js?v=0.4.2"></script>
+<script src="veri/gelisim/gelisim.js?v=0.4.2"></script>
+<script src="veri/rakipler/rakipler.js?v=0.4.2"></script>
+<script src="veri/odeme/odeme.js?v=0.4.2"></script>
+<script src="veri/altin/altin.js?v=0.4.2"></script>
+<script src="veri/gazete/gazete.js?v=0.4.2"></script>
+<script src="veri/marka/marka.js?v=0.4.2"></script>
+<script src="oyun/motor.js?v=0.4.2"></script>
+<script src="oyun/motor/veri.js?v=0.4.2"></script>
+<script src="oyun/motor/nakit.js?v=0.4.2"></script>
+<script src="oyun/motor/altin.js?v=0.4.2"></script>
+<script src="oyun/motor/gazete.js?v=0.4.2"></script>
+<script src="oyun/motor/hafta.js?v=0.4.2"></script>
+<script src="oyun/motor/is.js?v=0.4.2"></script>
+<script src="oyun/motor/gundelik.js?v=0.4.2"></script>
+<script src="oyun/motor/ihale.js?v=0.4.2"></script>
+<script src="oyun/motor/rakipler.js?v=0.4.2"></script>
+<script src="oyun/motor/final.js?v=0.4.2"></script>
+<script src="oyun/motor/oyuncu.js?v=0.4.2"></script>
+<script src="oyun/motor/son.js?v=0.4.2"></script>
+<script src="oyun/saat.js?v=0.4.2"></script>
 <script>
 (function () {
   'use strict';

@@ -84,6 +84,10 @@
 
       { target: '#monthBtn', month: true, text: () => 'Rakibe karşılık verdin. Şimdi 4 hafta ileri sar ve kasanın dolmasını izle. Asıl şehirde bu dört hafta yaklaşık bir gün sürer.' },
 
+      { tab: 'banka', target: 'button[data-act="dep"]', done: () => M.tillOf(W()) < 1,
+        onEnter: () => { ui.ctx.till = Math.round(Math.min(M.tillOf(W()), P().cash)); },
+        text: () => 'Kasan ' + money(P().cash) + ' oldu; bunun ' + money(ui.ctx.till) + '\'si dükkânın çekmecesinde nakit duruyor. Öğrenciler kahveyi nakit öder, ücret ve kira da çekmeceden çıkar; kalan kâr orada birikir ve soyguncuları çeker. Asıl şehirde ' + money(M.config().pay.robMin) + '\'nin üstü risktir. Kartla ödeyen olursa o para komisyonu kesilip bir hafta sonra bankaya yatar. Şimdi "Nakdi bankaya yatır"a bas; bedava.' },
+
       { tab: 'semt', sel: 'sahil', target: 'button[data-act="open"][data-s="kahve"]', done: () => !!ui.myShop('sahil', 'kahve'),
         onEnter: () => { const p = P(), need = sec().setup + 300 - p.cash; if (need > 0) { const a = M.borrow(W(), Math.ceil(need / 1000) * 1000); if (a) ui.toast('Necmi Usta bankayla konuştu: dükkân sahibi olduğun için ' + fmt(a) + ' ₺ kredi çekildi.'); } },
         text: () => 'Kasan ' + money(P().cash) + '. İkinci kahveni nereye açalım? Kampüs yazın boşalır, Sahil yazın patlar: ikisi birbirini dengeler. Şimdi kış, Sahil sakin; ilk haftalar az kazandırır ama yazın dört katına çıkar. Sahil\'de "Aç"a bas.' },
@@ -91,10 +95,13 @@
       { tab: 'dukkan', target: '#scaleBox', btn: 'Anladım',
         text: () => 'Büyümek bedava değil. 4. dükkândan sonra muhasebe, depo, müdür gibi genel giderler başlar ve hızlanır; büyük şirket daha yüksek ücret öder; kâr arttıkça vergi oranı yükselir. Bu grafik kaç dükkânda haftada ne ödeyeceğini gösterir. Dev rakiplerin de aynı yükü taşır; bu yüzden küçük ama doğru yerde duran da kazanır.' },
 
+      { tab: 'banka', target: '#goldBox', btn: 'Anladım',
+        text: () => 'Son bir şey: bu şehirde sıralama altınla yapılır. Kuyumcuda bir çeyrek bugün ' + money(M.goldPrice(W().t)) + '. Kazandığını altına çevirirsen puanın kilitlenir; parayı işte tutarsan büyür. Sezon bitince altına çevrilmemiş servetin yarısı sayılır. İkisini dengelemek senin işin; zamanlamayı iyi seçen öne geçer.' },
+
       { tab: 'gelisim', target: '#devBox', btn: 'Anladım',
         text: () => { const d = M.devSummary(W().dev); return 'Bu çıraklıkta ' + fmt(d.skills.reduce((a, s) => a + s.xp, 0)) + ' gelişim puanı topladın; unvanın "' + d.title + '". Becerilerin ve bilgi defterin bu tarayıcıda saklanır ve sezonlar boyunca seninle gelir. Etkileri küçük tutuldu: yeni sezona herkes eşite yakın başlar.'; } },
 
-      { btn: 'Şehre çık', text: () => 'Çıraklık bitti. Asıl şehirde saat herkes için aynı akar: biri 14:20 diyorsa sende de 14:20\'dir. Bir oyun günü 45 dakika, bir hafta 5 saat 15 dakika sürer; gece dükkânlar kapanır, sabah açılır, sen yokken de sözleşmeler işler. Yine sözleşmeli işle başlarsın: buradaki para gelmez, öğrendiklerin gelir.' }
+      { btn: 'Şehre çık', text: () => 'Çıraklık bitti. Asıl şehirde saat herkes için aynı akar: biri 14:20 diyorsa sende de 14:20\'dir. Bir oyun günü 45 dakika, bir hafta 5 saat 15 dakika sürer; gece dükkânlar kapanır, sabah açılır, sen yokken de sözleşmeler işler. Yine sözleşmeli işle başlarsın: buradaki para gelmez, öğrendiklerin gelir. Orada maaş yevmiye olarak her gün yatar; dükkânını açana kadar İş sekmesindeki ek iş panosu ve iş yerinde çıkan durumlar da seni bekler.' }
     ];
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -29,6 +29,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .lcd b { display: block; font: 30px/0.95 'VT323', monospace; letter-spacing: 1px; }
 .lcd span { display: block; font: 600 12px/1.25 'Rubik', sans-serif; opacity: .85; }
 .lcd.test { background: #f3c6c0; }
+/* 0.4.2: gündüz küçük bir güneş, gece ay ve mavi zemin ışığı (90'ların dijital saati gibi) */
+.lcd b::after { content: ''; display: inline-block; width: 11px; height: 11px; margin-left: 8px; border-radius: 50%; background: #f5b400; box-shadow: 0 0 0 2px rgba(245, 180, 0, .28); vertical-align: 4px; }
+.lcd.gece { background: #8fdcea; box-shadow: inset 0 0 0 2px rgba(255,255,255,.4), 0 0 16px rgba(143, 220, 234, .55), 0 3px 0 rgba(0,0,0,.35); }
+.lcd.gece b::after { background: transparent; box-shadow: inset -4px 2px 0 0 var(--lcd-ink); transform: rotate(-18deg); }
 .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; }
 .stat span { display: block; font-size: 12.5px; color: rgba(255,255,255,.72); }
 .stat b { font-size: 17px; font-weight: 600; }
@@ -137,12 +141,25 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 @media (pointer: coarse) { .btn { min-height: 44px; } }
 .tut-hl:not(.plate) { box-shadow: 0 0 0 4px var(--sun), 0 0 0 9px rgba(255, 200, 61, .35) !important; animation: hlb .9s ease-in-out infinite alternate; position: relative; z-index: 2; }
 @keyframes hlb { from { box-shadow: 0 0 0 4px var(--sun), 0 0 0 9px rgba(255,200,61,.35); } to { box-shadow: 0 0 0 4px var(--sun), 0 0 0 3px rgba(255,200,61,.1); } }
+/* Küçük düğme grupları (− 3 kişi +, kalite) taşanı kırpar: düğme içeriden sarıya boyanır, grup dışarıdan çerçevelenir. */
+.step .tut-hl, .qseg .tut-hl { box-shadow: inset 0 0 0 3px var(--sun) !important; background: #ffe39a; color: var(--ink); animation: hlin .9s ease-in-out infinite alternate; z-index: auto; }
+.step:has(.tut-hl), .qseg:has(.tut-hl) { overflow: visible; box-shadow: 0 0 0 3px var(--sun), 0 0 0 8px rgba(255, 200, 61, .35); animation: hlb .9s ease-in-out infinite alternate; }
+.step:has(.tut-hl) > :first-child { border-radius: 6px 0 0 6px; } .step:has(.tut-hl) > :last-child { border-radius: 0 6px 6px 0; }
+@keyframes hlin { from { background-color: #ffe39a; } to { background-color: #fff4d2; } }
 .opp { font-size: 13px; font-weight: 600; white-space: nowrap; }
 .opp.y { color: var(--good); } .opp.o { color: #a06a00; } .opp.d { color: var(--mut); } .opp.k { color: var(--bad); }
 .why { display: block; font-size: 12px; color: var(--mut); margin-top: 3px; }
 .card { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; background: #fff; }
 .card.me { border-color: #ffb9aa; }
 .card.job { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+/* 0.4.2: iş yerindeki durum ve ek iş panosu */
+.card.shift { border-color: var(--sun); background: #fffaf0; box-shadow: 0 3px 0 #e8b931; }
+.shift-q { margin: 4px 0 8px; font-weight: 600; }
+.card.gig { padding: 10px 12px; margin-bottom: 8px; }
+.card.gig .btn { margin-top: 6px; }
+.card.gig.on { border-color: var(--tom); background: #fff4f0; }
+.card.gig.on .ubar { margin-top: 8px; }
+.card.gig.past { opacity: .55; }
 .card.frz { background: repeating-linear-gradient(135deg, #fff, #fff 10px, #fff8e6 10px, #fff8e6 20px); }
 .chead { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .thought { font-style: italic; color: #7a4b00; background: #fff4d4; border-radius: 14px; padding: 2px 10px; font-size: 13px; display: inline-block; margin: 6px 0 0; }
@@ -217,7 +234,46 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .book .locked { color: var(--mut); font-style: italic; }
 .guide h3 { margin: 16px 0 4px; }
 .guide p { margin: 0 0 6px; font-size: 14.5px; }
+@media (max-width: 600px) { .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .stack thead { display: none; } .stack tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); } .stack td { border: 0; padding: 1px 0; } .stack td::before { content: attr(data-l); display: block; font-size: 11.5px; color: var(--mut); } .stack td.r { text-align: left; } .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- marka, nakit, altın (0.4) ---------- */
+.logos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.logos button { border: 2px solid var(--line); background: #fff; border-radius: 9px; height: 40px; display: flex; align-items: center; justify-content: center; color: var(--ink); padding: 0; }
+.logos button[aria-checked=true] { border-color: var(--ink); background: var(--tom); color: #fff; box-shadow: 0 2px 0 var(--ink); }
+.pmark { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 5px; background: var(--tom); color: #fff; border: 1.5px solid var(--ink); margin-right: 7px; vertical-align: -4px; flex: none; }
+.pmark.big { width: 30px; height: 30px; border-radius: 8px; vertical-align: -6px; margin-right: 10px; }
+.fmark { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 11px 0 4px; border: 1px solid var(--ink); }
+.cashl { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--mut); margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); }
+.cashl b { color: var(--ink); } .cashl b.neg { color: var(--bad); }
+.cashacts { align-items: center; margin-top: 6px; }
+.chk.sm { font-size: 13.5px; } .chk.sm input { width: 16px; height: 16px; margin-top: 2px; } .chk.sm small { font-size: 12px; }
+.tagok { font-size: 12.5px; background: #e6f4ec; color: #17653d; border-radius: 14px; padding: 3px 10px; font-weight: 600; }
+.card.goldc { border-color: #e0b84c; background: linear-gradient(180deg, #fffaf0, #fff 60%); }
+.spark { display: block; width: 100%; height: 54px; margin: 6px 0 0; }
+.sparkl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--mut); }
+.scorebox { background: #fff4d4; border-radius: 9px; padding: 8px 10px; font-size: 13.5px; margin: 10px 0 6px; }
+
+/* ---------- Liman Postası ---------- */
+.paper { background: #fbf7ea; border: 2px solid var(--ink); border-radius: 4px; padding: 12px 14px 8px; box-shadow: 0 3px 0 var(--ink); color: #22211d; }
+.pmast { font: 30px/1 'Bungee', sans-serif; text-align: center; letter-spacing: .5px; }
+.pmeta { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); padding: 3px 0; margin: 8px 0 4px; }
+.pmotto { text-align: center; font-size: 12px; font-style: italic; color: #5a564b; margin-bottom: 6px; }
+.phead { font: 21px/1.15 'Bungee', sans-serif; margin: 8px 0 4px; }
+.psub { margin: 0 0 8px; font-size: 14px; }
+.paper section { border-top: 1px solid #cfc7b0; padding: 6px 0 4px; }
+.paper h4 { font: 12.5px 'Bungee', sans-serif; margin: 2px 0 4px; letter-spacing: .3px; }
+.paper p { margin: 0 0 4px; font-size: 13.5px; }
+.paper ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+.paper li { margin: 0 0 3px; } .paper li.you { color: #a3341b; font-weight: 600; }
+.paper .note { color: #6b665a; font-size: 12px; }
+.pcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.pgold b { font-size: 18px; }
+.ptbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ptbl td { padding: 3px 2px; border-bottom: 1px dotted #cfc7b0; } .ptbl td:first-child { width: 26px; color: #6b665a; }
+.ptbl td.r { text-align: right; } .ptbl tr.me td { color: #a3341b; font-weight: 700; }
+.pads p { border: 1px solid #8d8672; padding: 5px 8px; font-size: 12.5px; margin: 0 0 6px; background: #fffdf5; }
+@media (max-width: 420px) { .pcols { grid-template-columns: 1fr; gap: 0; } .pmast { font-size: 25px; } }
 
 /* ---------- açılır pencereler ---------- */
 .ov { position: fixed; inset: 0; background: rgba(6, 30, 40, .62); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
