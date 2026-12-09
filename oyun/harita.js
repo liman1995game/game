@@ -35,7 +35,7 @@
     if (h < 5) return 0.62; if (h < 7) return 0.62 * (1 - (h - 5) / 2);
     if (h < 18) return 0; if (h < 20) return 0.62 * (h - 18) / 2; return 0.62;
   }
-  const seaColor = n => mix('#2b8cb3', '#0d2740', n / 0.62);
+  const seaColor = n => mix('#2b8cb3', '#143a63', n / 0.62);
 
   function mount(el, opts) {
     svg = el; wrap = el.parentNode; onSelect = opts.onSelect; esc = opts.esc || esc;
@@ -49,9 +49,9 @@
     [[-320, 10], [-60, -30], [210, -20], [-300, 300], [60, 330], [250, 300], [-330, 160], [285, 150], [-20, 300]].forEach(([x, y], i) => {
       s += '<path d="M' + x + ' ' + y + 'q10 -6 20 0t20 0t20 0" fill="none" stroke="' + mix('#7cc4dd', '#2a5c7a', n / 0.62) + '" stroke-width="2" stroke-linecap="round" opacity=".55"><animateTransform attributeName="transform" type="translate" values="0 0;' + (i % 2 ? 6 : -6) + ' 0;0 0" dur="' + (5 + i % 3) + 's" repeatCount="indefinite"/></path>';
     });
-    const boat = (x, y, k, d) => '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><g class="boat" style="animation-duration:' + d + 's"><path d="M-18 0h36l-7 8h-22z" fill="' + mix('#f2efe8', '#0b1d3a', n) + '" stroke="#1d2b36" stroke-width="1"/><path d="M-18 0h36l-2 3h-32z" fill="#ff4d2e"/><path d="M0 0v-26" stroke="#1d2b36" stroke-width="1.6"/><path d="M1 -25l13 20H1z" fill="' + mix('#ffffff', '#0b1d3a', n) + '" stroke="#1d2b36" stroke-width=".8"/><path d="M-1 -22l-10 16h10z" fill="' + mix('#e8eef0', '#0b1d3a', n) + '" stroke="#1d2b36" stroke-width=".8"/>' + (n > 0.25 ? '<circle cx="0" cy="-27" r="1.8" fill="#ffd36b"/>' : '') + '</g></g>';
+    const boat = (x, y, k, d) => '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><g class="boat" style="animation-duration:' + d + 's"><path d="M-18 0h36l-7 8h-22z" fill="' + mix('#f2efe8', '#1c3666', n) + '" stroke="#1d2b36" stroke-width="1"/><path d="M-18 0h36l-2 3h-32z" fill="#ff4d2e"/><path d="M0 0v-26" stroke="#1d2b36" stroke-width="1.6"/><path d="M1 -25l13 20H1z" fill="' + mix('#ffffff', '#1c3666', n) + '" stroke="#1d2b36" stroke-width=".8"/><path d="M-1 -22l-10 16h10z" fill="' + mix('#e8eef0', '#1c3666', n) + '" stroke="#1d2b36" stroke-width=".8"/>' + (n > 0.25 ? '<circle cx="0" cy="-27" r="1.8" fill="#ffd36b"/>' : '') + '</g></g>';
     s += boat(-305, 255, 1, 4) + boat(-250, 330, 0.8, 5) + boat(300, 60, 0.7, 4.5) + boat(40, 335, 0.6, 5.5);
-    s += '<g transform="translate(-318 200)"><path d="M-9 0h18l-4 -46h-10z" fill="' + mix('#ffffff', '#0b1d3a', n * 0.8) + '" stroke="#1d2b36" stroke-width="1.2"/><path d="M-8 -12h16M-7 -26h14" stroke="#ff4d2e" stroke-width="5"/><rect x="-7" y="-54" width="14" height="9" fill="' + (n > 0.2 ? '#ffe28a' : '#ffc83d') + '" stroke="#1d2b36" stroke-width="1"/><path d="M-9 -54h18l-9 -8z" fill="#1d2b36"/><path d="M-16 4h32v6h-32z" fill="#8a96a0" stroke="#1d2b36" stroke-width="1"/></g>';
+    s += '<g transform="translate(-318 200)"><path d="M-9 0h18l-4 -46h-10z" fill="' + mix('#ffffff', '#1c3666', n * 0.8) + '" stroke="#1d2b36" stroke-width="1.2"/><path d="M-8 -12h16M-7 -26h14" stroke="#ff4d2e" stroke-width="5"/><rect x="-7" y="-54" width="14" height="9" fill="' + (n > 0.2 ? '#ffe28a' : '#ffc83d') + '" stroke="#1d2b36" stroke-width="1"/><path d="M-9 -54h18l-9 -8z" fill="#1d2b36"/><path d="M-16 4h32v6h-32z" fill="#8a96a0" stroke="#1d2b36" stroke-width="1"/></g>';
     if (n > 0.2) s += '<g opacity="' + Math.min(1, (n - 0.2) * 2.5).toFixed(2) + '"><path class="beam" d="M-318 146 L-150 120 L-150 172 Z" fill="#ffe9a8" opacity=".22"/></g>';
     return s;
   }
@@ -74,26 +74,26 @@
     const F = (p, q, u, v) => { const g0 = lerp(p, q, u); return [g0[0], g0[1] - v * h]; };
     const col = f.color, ol = ' stroke="#1d2b36" stroke-width=".9" stroke-linejoin="round"';
     let s = '';
-    s += poly([c3, c2, up(c2), up(c3)], mix(mix(col, '#000000', 0.3), '#0b1d3a', n), ol);
-    s += poly([c2, c1, up(c1), up(c2)], mix(col, '#0b1d3a', n), ol);
-    s += poly([up(c0), up(c1), up(c2), up(c3)], mix(mix(col, '#ffffff', 0.35), '#0b1d3a', n), ol + (sh.auction ? ' stroke-dasharray="3 2"' : ''));
-    const lit = open && n > 0.12, winDay = mix('#cfe8f3', '#0b1d3a', n * 0.9);
-    const win = lit ? '#ffd36b' : (open ? winDay : mix('#7d8f99', '#0b1d3a', n));
+    s += poly([c3, c2, up(c2), up(c3)], mix(mix(col, '#000000', 0.3), '#1c3666', n), ol);
+    s += poly([c2, c1, up(c1), up(c2)], mix(col, '#1c3666', n), ol);
+    s += poly([up(c0), up(c1), up(c2), up(c3)], mix(mix(col, '#ffffff', 0.35), '#1c3666', n), ol + (sh.auction ? ' stroke-dasharray="3 2"' : ''));
+    const lit = open && n > 0.12, winDay = mix('#cfe8f3', '#1c3666', n * 0.9);
+    const win = lit ? '#ffd36b' : (open ? winDay : mix('#7d8f99', '#1c3666', n));
     s += poly([F(c3, c2, 0.22, 0.32), F(c3, c2, 0.78, 0.32), F(c3, c2, 0.78, 0.68), F(c3, c2, 0.22, 0.68)], win, ' stroke="#1d2b36" stroke-width=".6"' + (lit ? ' filter="url(#glow)"' : ''));
-    s += poly([F(c2, c1, 0.14, 0), F(c2, c1, 0.38, 0), F(c2, c1, 0.38, 0.56), F(c2, c1, 0.14, 0.56)], open ? (lit ? '#ffcf5a' : mix('#4a3a2c', '#0b1d3a', n)) : mix('#3a3a3a', '#0b1d3a', n), ' stroke="#1d2b36" stroke-width=".6"');
+    s += poly([F(c2, c1, 0.14, 0), F(c2, c1, 0.38, 0), F(c2, c1, 0.38, 0.56), F(c2, c1, 0.14, 0.56)], open ? (lit ? '#ffcf5a' : mix('#4a3a2c', '#1c3666', n)) : mix('#3a3a3a', '#1c3666', n), ' stroke="#1d2b36" stroke-width=".6"');
     s += poly([F(c2, c1, 0.5, 0.26), F(c2, c1, 0.88, 0.26), F(c2, c1, 0.88, 0.62), F(c2, c1, 0.5, 0.62)], win, ' stroke="#1d2b36" stroke-width=".6"' + (lit ? ' filter="url(#glow)"' : ''));
     const aw = AWN[sh.sector] || ['#5b7c99', '#ffffff'];
     for (let i = 0; i < 6; i++) {
       const u0 = 0.04 + i * 0.153, u1 = u0 + 0.153;
-      s += poly([F(c2, c1, u0, 0.86), F(c2, c1, u1, 0.86), F(c2, c1, u1 + 0.02, 0.7), F(c2, c1, u0 + 0.02, 0.7)], mix(aw[i % 2], '#0b1d3a', n * 0.8), i === 0 ? ' stroke="#1d2b36" stroke-width=".5"' : '');
+      s += poly([F(c2, c1, u0, 0.86), F(c2, c1, u1, 0.86), F(c2, c1, u1 + 0.02, 0.7), F(c2, c1, u0 + 0.02, 0.7)], mix(aw[i % 2], '#1c3666', n * 0.8), i === 0 ? ' stroke="#1d2b36" stroke-width=".5"' : '');
     }
     const tc = [(c0[0] + c2[0]) / 2, (c0[1] + c2[1]) / 2 - h];
     if (sh.sector === 'netkafe') s += '<path d="M' + (tc[0] + 6) + ' ' + (tc[1] - 2) + 'a5 4 0 0 1 8 -3" fill="none" stroke="#1d2b36" stroke-width="1.2"/><path d="M' + (tc[0] + 10) + ' ' + (tc[1] - 4) + 'v4" stroke="#1d2b36" stroke-width="1"/>';
     if (sh.sector === 'gsm') s += '<path d="M' + (tc[0] + 9) + ' ' + tc[1] + 'v-14M' + (tc[0] + 6) + ' ' + (tc[1] - 10) + 'h6" stroke="#1d2b36" stroke-width="1.2"/>' + (n > 0.15 ? '<circle cx="' + (tc[0] + 9) + '" cy="' + (tc[1] - 14) + '" r="1.6" fill="#ff4d2e"/>' : '');
-    if (sh.sector === 'kahve') { const t0 = F(c2, c1, 1.12, 0); s += '<path d="M' + t0[0].toFixed(1) + ' ' + (t0[1] - 1).toFixed(1) + 'v-6" stroke="#1d2b36" stroke-width=".8"/><path d="M' + (t0[0] - 5).toFixed(1) + ' ' + (t0[1] - 7).toFixed(1) + 'q5 -5 10 0z" fill="' + mix('#e85d4a', '#0b1d3a', n) + '" stroke="#1d2b36" stroke-width=".6"/>'; }
+    if (sh.sector === 'kahve') { const t0 = F(c2, c1, 1.12, 0); s += '<path d="M' + t0[0].toFixed(1) + ' ' + (t0[1] - 1).toFixed(1) + 'v-6" stroke="#1d2b36" stroke-width=".8"/><path d="M' + (t0[0] - 5).toFixed(1) + ' ' + (t0[1] - 7).toFixed(1) + 'q5 -5 10 0z" fill="' + mix('#e85d4a', '#1c3666', n) + '" stroke="#1d2b36" stroke-width=".6"/>'; }
     const sx = tc[0] - 10, sy = tc[1] - 17, signCol = f.isPlayer ? '#ff4d2e' : mix(col, '#1d2b36', 0.15);
     s += '<path d="M' + (tc[0] - 5) + ' ' + (tc[1] - 4) + 'v-3M' + (tc[0] + 5) + ' ' + (tc[1] - 4) + 'v-3" stroke="#1d2b36" stroke-width="1"/>';
-    s += '<rect x="' + sx.toFixed(1) + '" y="' + sy.toFixed(1) + '" width="20" height="12" rx="3" fill="' + (open && n > 0.12 ? mix(signCol, '#ffffff', 0.15) : mix(signCol, '#0b1d3a', n * 0.7)) + '" stroke="#1d2b36" stroke-width="1"' + (open && n > 0.12 ? ' filter="url(#glow)"' : '') + '/>';
+    s += '<rect x="' + sx.toFixed(1) + '" y="' + sy.toFixed(1) + '" width="20" height="12" rx="3" fill="' + (open && n > 0.12 ? mix(signCol, '#ffffff', 0.15) : mix(signCol, '#1c3666', n * 0.7)) + '" stroke="#1d2b36" stroke-width="1"' + (open && n > 0.12 ? ' filter="url(#glow)"' : '') + '/>';
     s += glyph(sh.sector, tc[0], sy + 6);
     if (f.isPlayer) s += '<path d="M' + (tc[0] + 11).toFixed(1) + ' ' + (sy + 12).toFixed(1) + 'v-20" stroke="#1d2b36" stroke-width="1.3"/><path d="M' + (tc[0] + 11).toFixed(1) + ' ' + (sy - 8).toFixed(1) + 'l10 3.5-10 3.5z" fill="#ff4d2e" stroke="#1d2b36" stroke-width=".7"/>';
     if (isJob) s += '<g transform="translate(' + (tc[0] - 18).toFixed(1) + ' ' + (sy - 2).toFixed(1) + ')"><circle r="7" fill="#ffc83d" stroke="#1d2b36" stroke-width="1.2"/><path d="M0 -4.2l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="#1d2b36"/></g>';
@@ -103,7 +103,7 @@
 
   function tree(cx, cy, sl, n) {
     const [a, b] = sl, base = P(cx, cy, a, b);
-    return '<ellipse cx="' + base[0].toFixed(1) + '" cy="' + (base[1] + 1).toFixed(1) + '" rx="7" ry="3" fill="rgba(0,0,0,.12)"/><path d="M' + base[0].toFixed(1) + ' ' + base[1].toFixed(1) + 'v-8" stroke="#6b4f3a" stroke-width="2.2"/><circle cx="' + base[0].toFixed(1) + '" cy="' + (base[1] - 13).toFixed(1) + '" r="7.5" fill="' + mix('#4f9a5a', '#0b1d3a', n) + '" stroke="#1d2b36" stroke-width="1"/><circle cx="' + (base[0] - 2.5).toFixed(1) + '" cy="' + (base[1] - 15.5).toFixed(1) + '" r="2.5" fill="' + mix('#79bf7f', '#0b1d3a', n) + '"/>';
+    return '<ellipse cx="' + base[0].toFixed(1) + '" cy="' + (base[1] + 1).toFixed(1) + '" rx="7" ry="3" fill="rgba(0,0,0,.12)"/><path d="M' + base[0].toFixed(1) + ' ' + base[1].toFixed(1) + 'v-8" stroke="#6b4f3a" stroke-width="2.2"/><circle cx="' + base[0].toFixed(1) + '" cy="' + (base[1] - 13).toFixed(1) + '" r="7.5" fill="' + mix('#4f9a5a', '#1c3666', n) + '" stroke="#1d2b36" stroke-width="1"/><circle cx="' + (base[0] - 2.5).toFixed(1) + '" cy="' + (base[1] - 15.5).toFixed(1) + '" r="2.5" fill="' + mix('#79bf7f', '#1c3666', n) + '"/>';
   }
   function lamp(p, n) {
     let s = '<path d="M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'v-14" stroke="#1d2b36" stroke-width="1.4"/><circle cx="' + p[0].toFixed(1) + '" cy="' + (p[1] - 15).toFixed(1) + '" r="2.4" fill="' + (n > 0.15 ? '#ffe28a' : '#e9eef1') + '" stroke="#1d2b36" stroke-width=".8"/>';
@@ -124,12 +124,12 @@
     const jobShop = world && M.player(world).job ? M.player(world).job.shopId : null;
     const blds = [];
     ORDER.forEach(did => {
-      const [cx, cy] = PLATES[did], isSel = did === ST.sel, top = mix(TOPS[did], '#0b1d3a', n);
+      const [cx, cy] = PLATES[did], isSel = did === ST.sel, top = mix(TOPS[did], '#1c3666', n);
       s += '<g class="plate" data-d="' + did + '" role="button" tabindex="0" aria-label="' + esc(M.config().DIST[did] ? M.config().DIST[did].name : did) + ' semtini seç">';
-      s += poly([[cx - HW, cy], [cx, cy + HH], [cx, cy + HH + DEP], [cx - HW, cy + DEP]], mix(mix(TOPS[did], '#000000', 0.3), '#0b1d3a', n), ' stroke="#1d2b36" stroke-width="1.2"');
-      s += poly([[cx, cy + HH], [cx + HW, cy], [cx + HW, cy + DEP], [cx, cy + HH + DEP]], mix(mix(TOPS[did], '#000000', 0.17), '#0b1d3a', n), ' stroke="#1d2b36" stroke-width="1.2"');
+      s += poly([[cx - HW, cy], [cx, cy + HH], [cx, cy + HH + DEP], [cx - HW, cy + DEP]], mix(mix(TOPS[did], '#000000', 0.3), '#1c3666', n), ' stroke="#1d2b36" stroke-width="1.2"');
+      s += poly([[cx, cy + HH], [cx + HW, cy], [cx + HW, cy + DEP], [cx, cy + HH + DEP]], mix(mix(TOPS[did], '#000000', 0.17), '#1c3666', n), ' stroke="#1d2b36" stroke-width="1.2"');
       s += poly([[cx, cy - HH], [cx + HW, cy], [cx, cy + HH], [cx - HW, cy]], top, ' class="ptop"' + (isSel ? ' stroke="#ffffff" stroke-width="4" stroke-linejoin="round"' : ' stroke="#1d2b36" stroke-width="1.2"'));
-      s += poly([P(cx, cy, 0.06, 0.06), P(cx, cy, 0.94, 0.06), P(cx, cy, 0.94, 0.94), P(cx, cy, 0.06, 0.94)], mix(mix(TOPS[did], '#ffffff', 0.25), '#0b1d3a', n), ' opacity=".55"');
+      s += poly([P(cx, cy, 0.06, 0.06), P(cx, cy, 0.94, 0.06), P(cx, cy, 0.94, 0.94), P(cx, cy, 0.06, 0.94)], mix(mix(TOPS[did], '#ffffff', 0.25), '#1c3666', n), ' opacity=".55"');
       s += '</g>';
       const list = bySlot[did];
       SLOTS.forEach((sl, i) => {

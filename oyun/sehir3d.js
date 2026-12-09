@@ -122,6 +122,8 @@
   let boats = [], ferry = null, gulls = null, gullData = [], beam = null, beamPivot = null, lampMesh = null, poolMesh = null, litWin = null;
   let hourIM = null, minIM = null, clockFaces = [], towerLight = null, floodHeads = null, lampRoom = null;
   let buildMs = 0;
+  /* 0.4.2: ultra detay katmanı (oyun/sehir3d-detay.js) ve köşe binalarının bilgisi */
+  let DET = null; const CORN = {};
   let waterMat = null, waterTime = { value: 0 }, lowTier = false, fpsAcc = 0, fpsN = 0, degraded = 0, lastTs = 0, lastRender = 0;
   const cam = { tx: 0, tz: 16, dist: 470, th: Math.PI / 4, ph: 0.72 }, goal = { tx: 0, tz: 16, dist: 470, th: Math.PI / 4, ph: 0.72 };
   const HOME = { tx: 0, tz: 16, dist: 470, th: Math.PI / 4, ph: 0.72 };
@@ -156,14 +158,25 @@
     gsm: 'M7.8 3h4.4a1.8 1.8 0 0 1 1.8 1.8v10.4a1.8 1.8 0 0 1 -1.8 1.8h-4.4a1.8 1.8 0 0 1 -1.8 -1.8v-10.4a1.8 1.8 0 0 1 1.8 -1.8z M8 6h4M14 3V1.5',
     inv: 'M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z'
   };
-  const TILES = ['kahve', 'bufe', 'video', 'atari', 'netkafe', 'gsm', 'inv', 'kiralik', 'satilik', 'liman', 'uni', 'stad', 'kontor', 'dondurma', 'simit', 'cay'];
-  function tileUV(key) { let i = TILES.indexOf(key); if (i < 0) i = TILES.indexOf('inv'); const col = i % 2, row = Math.floor(i / 2); return [col * 0.5 + 0.004, 1 - (row + 1) / 8 + 0.006, col * 0.5 + 0.496, 1 - row / 8 - 0.006]; }
+  /* atlas: 2 sütun x 9 satır tabela; son satırın solu oyuncunun logolu bayrağı (marka) */
+  const TILES = ['kahve', 'bufe', 'video', 'atari', 'netkafe', 'gsm', 'inv', 'kiralik', 'satilik', 'liman', 'uni', 'stad', 'kontor', 'dondurma', 'simit', 'cay', 'marka'];
+  const AROWS = 9, AH = AROWS * 128;
+  function tileUV(key) { let i = TILES.indexOf(key); if (i < 0) i = TILES.indexOf('inv'); const col = i % 2, row = Math.floor(i / 2); return [col * 0.5 + 0.004, 1 - (row + 1) / AROWS + 0.006, col * 0.5 + 0.496, 1 - row / AROWS - 0.006]; }
+  /* bayrak karesi: marka satırının solundaki 220x128'lik bölge (bayrağın en-boy oranı) */
+  function brandUV() { const i = TILES.indexOf('marka'), row = Math.floor(i / 2); return [0.006, 1 - (row + 1) / AROWS + 0.006, 220 / 1024 - 0.004, 1 - row / AROWS - 0.006]; }
+  let brandLogo = null, atlasCv = null;
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function drawAtlas(cnv) {
-    const c = cnv.getContext('2d'); c.clearRect(0, 0, 1024, 1024);
+    const c = cnv.getContext('2d'); c.clearRect(0, 0, 1024, AH);
     const fit = (txt, font, max, size) => { let s = size; c.font = font.replace('#', s); while (c.measureText(txt).width > max && s > 20) { s -= 2; c.font = font.replace('#', s); } return s; };
     TILES.forEach((key, i) => {
       const x = (i % 2) * 512, y = Math.floor(i / 2) * 128;
+      if (key === 'marka') {
+        const L = root.LIMAN && Array.isArray(root.LIMAN.logolar) ? root.LIMAN.logolar : [], lg = L.find(l => l.id === brandLogo) || L[0];
+        c.save(); c.fillStyle = TOM; c.fillRect(x, y, 220, 128); c.lineWidth = 8; c.strokeStyle = INK; c.strokeRect(x + 4, y + 4, 212, 120);
+        if (lg) { c.translate(x + 110 - 50, y + 64 - 50); c.scale(5, 5); c.lineWidth = 1.9; c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = '#ffffff'; try { c.stroke(new Path2D(lg.yol)); } catch (e) { } }
+        c.restore(); return;
+      }
       let bg = '#2c3e4f', fg = '#ffffff', txt = key.toUpperCase(), icon = ICONS[key], sub = '';
       if (SECCOL[key]) { bg = SECCOL[key][0]; fg = key === 'video' ? '#ffd23f' : '#ffffff'; txt = SIGNTXT[key]; }
       if (key === 'inv') { bg = '#3d5a73'; txt = 'YENİ İŞ'; }
@@ -258,8 +271,9 @@
         if (r() < 0.3) box(B, 1.2, 0.7, 0.5, -6 + r() * 12, y + 0.3 + 1.1, 1.0, '#eef1f2', f);
       }
     }
-    rooftop(B, O, f, H, w, d, r, did, st.roof === 'tile' && r() < 0.35 ? 'flat' : st.roof, col);
-    return { f, GF, H, col };
+    const roof = st.roof === 'tile' && r() < 0.35 ? 'flat' : st.roof;
+    rooftop(B, O, f, H, w, d, r, did, roof, col);
+    return { f, GF, H, col, upper, roof };
   }
   function cornerBuilding(B, O, WL, did, sx, sz) {
     const st = STYLE[did], r = rng(did + ':c:' + sx + sz), [cx, cz] = DPOS[did];
@@ -269,7 +283,9 @@
     const fA = frame(x, z + 6.5 * sz, sz > 0 ? 0 : Math.PI), fB = frame(x + 6.5 * sx, z, sx > 0 ? Math.PI / 2 : -Math.PI / 2);
     windowsOn(B, WL, fA, [-3.5, 3.5], GF, fl, FH, 0.02, r, true); windowsOn(B, WL, fB, [-3.5, 3.5], GF, fl, FH, 0.02, r, true);
     windowsOn(B, WL, fA, [-3.5, 3.5], 0, 1, GF, 0.02, r, false); windowsOn(B, WL, fB, [-3.5, 3.5], 0, 1, GF, 0.02, r, false);
-    rooftop(B, O, frame(x, z + 6.5, 0), H, 13, 13, r, did, st.roof === 'shed' ? 'flat' : st.roof, col);
+    const roof = st.roof === 'shed' ? 'flat' : st.roof;
+    rooftop(B, O, frame(x, z + 6.5, 0), H, 13, 13, r, did, roof, col);
+    (CORN[did] = CORN[did] || []).push({ x, z, sx, sz, fA, fB, GF, fl, FH, H, col, roof });
   }
   function tree(TR, B, x, z, r, kind, y0) {
     y0 = y0 || 0;
@@ -521,7 +537,10 @@
         if (sid === 'atari') { [-5.6, -2.8, 0].forEach((x, i) => box(B, 2.0, 1.9, 0.1, x, 0.9, 0.5, ['#ff5fb3', '#7df9ff', '#ffd23f'][i], f)); box(B, 1.6, 3.0, 1.2, -6.4, 0, 1.4, '#7b2fa0', f, 0, O); box(B, 1.2, 0.9, 0.1, -6.4, 1.7, 2.02, '#7df9ff', f); }
         if (sid === 'netkafe') { const dx = 4, dz = -6; cyl(B, 0.08, 0.08, 1.2, dx, info.H, dz, '#5c656b', f, 5); cyl(B, 1.7, 0.25, 0.5, dx, info.H + 1.4, dz, '#eef1f2', f, 12, null, -0.9); [-5.6, -2.8, 0].forEach(x => box(B, 1.8, 1.2, 0.1, x, 1.3, 0.5, '#1d2b36', f)); }
         if (sid === 'gsm') { box(B, 0.25, 7, 0.25, 4.5, info.H, -6, '#5c656b', f); box(B, 2.4, 0.12, 0.12, 4.5, info.H + 6.2, -6, '#5c656b', f); box(B, 1.6, 2.2, 0.6, -6.1, 0, 1.2, '#ffd23f', f, 0, O); quad(TX, 1.5, 0.5, -6.1, 1.85, 1.52, f, 0, tileUV('kontor')); }
-        if (mine) { box(B, 0.16, 4.2, 0.16, 6.4, info.H, -2.2, '#34414b', f); box(B, 2.6, 1.5, 0.08, 7.75, info.H + 2.5, -2.2, TOM, f, 0, O); }
+        if (mine) {
+          box(B, 0.16, 4.2, 0.16, 6.4, info.H, -2.2, '#34414b', f); box(B, 2.6, 1.5, 0.08, 7.75, info.H + 2.5, -2.2, TOM, f, 0, O);
+          quad(TX, 2.5, 1.42, 7.75, info.H + 3.25, -2.15, f, 0, brandUV()); quad(TX, 2.5, 1.42, 7.75, info.H + 3.25, -2.25, f, Math.PI, brandUV());
+        }
         if (sh.frozen) quad(TX, 6, 1.6, -2.8, 2.1, 0.62, f, 0, tileUV('satilik'));
         if (sh.id === pj) box(B, 0.01, 0.01, 0.01, 0, 0, 0, SUN, f);
       }
@@ -557,9 +576,9 @@
     const f = SL[sh.district][k].f, door = f.w(4.7, 0.36, 0.9), ring = f.w(4.7, 0.36, RING - IN);
     return { door, ring, s: ringParam(sh.district, ring.x, ring.z), k };
   }
-  function spawnWalker(sh, ambient) {
+  function spawnWalker(sh, ambient, didOpt) {
     let slot = walkers.find(w => !w.on); if (!slot) return;
-    const did = sh ? sh.district : pick(Math.random, ORDER);
+    const did = sh ? sh.district : (didOpt || pick(Math.random, ORDER));
     let path;
     if (sh) {
       const d = doorOf(sh); if (!d) return;
@@ -705,7 +724,7 @@
     ctl.innerHTML = '<button type="button" data-c="rl" aria-label="Sola döndür">⟲</button><button type="button" data-c="rr" aria-label="Sağa döndür">⟳</button><button type="button" data-c="zi" aria-label="Yakınlaş">+</button><button type="button" data-c="zo" aria-label="Uzaklaş">−</button><button type="button" data-c="home" aria-label="Bütün şehri göster">⌂</button><button type="button" data-c="2d" class="v2d" aria-label="Klasik haritaya geç">2D</button>';
     host.appendChild(ctl);
     ctl.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; const c = b.dataset.c;
-      if (c === 'rl') goal.th += Math.PI / 4; if (c === 'rr') goal.th -= Math.PI / 4; if (c === 'zi') goal.dist = clamp(goal.dist * 0.75, 110, 820); if (c === 'zo') goal.dist = clamp(goal.dist / 0.75, 110, 820);
+      if (c === 'rl') goal.th += Math.PI / 4; if (c === 'rr') goal.th -= Math.PI / 4; if (c === 'zi') goal.dist = clamp(goal.dist * 0.75, minD(), 820); if (c === 'zo') goal.dist = clamp(goal.dist / 0.75, minD(), 820);
       if (c === 'home') Object.assign(goal, HOME, { th: goal.th - ((goal.th - HOME.th) % (Math.PI * 2)) }); if (c === '2d' && opts.onView) opts.onView('2d'); });
 
     scene = new T.Scene();
@@ -715,10 +734,10 @@
     sun.shadow.mapSize.set(lowTier ? 1024 : 2048, lowTier ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.5;
     sun.shadow.camera.near = 10; sun.shadow.camera.far = 1200;
     scene.add(sun); scene.add(sun.target);
-    moon = new T.DirectionalLight('#9db4e6', 0); moon.position.set(-160, 300, 180); scene.add(moon);
+    moon = new T.DirectionalLight('#8fa6e8', 0); moon.position.set(-160, 300, 180); moon.target = sun.target; scene.add(moon);
     scene.fog = new T.Fog('#9fd2ea', 700, 2000);
 
-    const atlas = document.createElement('canvas'); atlas.width = atlas.height = 1024; drawAtlas(atlas);
+    const atlas = document.createElement('canvas'); atlas.width = 1024; atlas.height = AH; atlasCv = atlas; drawAtlas(atlas);
     TEX.atlas = new T.CanvasTexture(atlas); TEX.atlas.colorSpace = T.SRGBColorSpace; TEX.atlas.anisotropy = 4;
     const clockC = document.createElement('canvas'); clockC.width = clockC.height = 256; drawClock(clockC);
     TEX.clock = new T.CanvasTexture(clockC); TEX.clock.colorSpace = T.SRGBColorSpace;
@@ -753,6 +772,16 @@
     bindInput();
     new ResizeObserver(resize).observe(host); resize();
     mounted = true;
+    if (root.LimanDetay) {
+      try {
+        DET = root.LimanDetay;
+        DET.init({ T, MERGE, scene, camera, renderer, cam, goal, MAT, SL, CORN, DPOS, SHIRTS, INK, lowTier, box, cyl, cone, ball, paint, place, strip, flatN, frame, merged,
+          walkers: () => walkers, torsoIM: () => torsoIM, restIM: () => restIM, world: () => W });
+        /* katman boşta kurulur ki yakınlaşınca takılma olmasın; zayıf cihazda yalnız yakınlaşınca kurulur */
+        const pre = () => { try { if (DET && !failed) DET.prebuild(); } catch (e) { console.warn('Ultra detay kurulamadı:', e); DET = null; } };
+        if (!lowTier) setTimeout(() => { if (root.requestIdleCallback) root.requestIdleCallback(pre, { timeout: 4000 }); else pre(); }, 5000);
+      } catch (e) { console.warn('Ultra detay kapandı:', e); DET = null; }
+    }
     raf = requestAnimationFrame(loop);
     return true;
   }
@@ -766,6 +795,8 @@
   }
 
   /* ---------- kamera ve giriş ---------- */
+  /* Çarşı'da (ultra detay denemesi) daha da yakınlaşılabilir */
+  const minD = () => DET && DET.near(goal) ? DET.minDist : 110;
   const ptrs = new Map(); let gesture = null, downAt = null, plane0 = null, raycaster = null;
   function groundAt(cx, cy, y) {
     const r = cv.getBoundingClientRect(), nx = ((cx - r.left) / r.width) * 2 - 1, ny = -((cy - r.top) / r.height) * 2 + 1;
@@ -797,7 +828,7 @@
         goal.th -= (cur.x - prev.x) * 0.006; goal.ph = clamp(goal.ph + (cur.y - prev.y) * 0.004, 0.42, 1.25);
       } else if (gesture && typeof gesture === 'object' && ptrs.size === 2) {
         const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), an = Math.atan2(b.y - a.y, b.x - a.x), mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        goal.dist = clamp(gesture.dist0 * gesture.d0 / Math.max(10, d), 110, 820); goal.th = gesture.th0 - (an - gesture.a0);
+        goal.dist = clamp(gesture.dist0 * gesture.d0 / Math.max(10, d), minD(), 820); goal.th = gesture.th0 - (an - gesture.a0);
         const p0 = groundAt(gesture.mid.x, gesture.mid.y), p1 = groundAt(mid.x, mid.y);
         if (p0 && p1) { goal.tx = clamp(goal.tx + p0.x - p1.x, -230, 230); goal.tz = clamp(goal.tz + p0.z - p1.z, -260, 260); }
         gesture.mid = mid;
@@ -815,21 +846,60 @@
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', e => {
       e.preventDefault();
-      const k = Math.exp(clamp(e.deltaY, -120, 120) * 0.0016), nd = clamp(goal.dist * k, 110, 820), p = groundAt(e.clientX, e.clientY);
+      const k = Math.exp(clamp(e.deltaY, -120, 120) * 0.0016), p = groundAt(e.clientX, e.clientY);
+      /* imleç Çarşı'nın üstündeyse yakın sınır açılır */
+      const nd = clamp(goal.dist * k, p && DET && DET.near({ tx: p.x, tz: p.z }) ? DET.minDist : minD(), 820);
       if (p && nd < goal.dist) { const f = 1 - nd / goal.dist; goal.tx = clamp(goal.tx + (p.x - goal.tx) * f, -230, 230); goal.tz = clamp(goal.tz + (p.z - goal.tz) * f, -260, 260); }
       goal.dist = nd;
     }, { passive: false });
   }
   function applyCamera(dt) {
+    /* Çarşı'dan uzaklaşınca yakın sınır normale döner: kamera yumuşakça geri çekilir */
+    const md = minD(); if (goal.dist < md && !gesture) goal.dist += (md - goal.dist) * Math.min(1, dt * 2.5);
     const k = 1 - Math.exp(-dt * 8);
     ['tx', 'tz', 'dist', 'th', 'ph'].forEach(key => { cam[key] += (goal[key] - cam[key]) * k; });
-    const cp = Math.cos(cam.ph);
-    camera.position.set(cam.tx + cam.dist * cp * Math.sin(cam.th), cam.dist * Math.sin(cam.ph), cam.tz + cam.dist * cp * Math.cos(cam.th));
-    camera.lookAt(cam.tx, 0, cam.tz);
+    /* çok yakında kamera sokak hizasına doğru eğilir (ultra detay) */
+    const ph = lerp(cam.ph, Math.min(cam.ph, 0.4), smooth(115, 34, cam.dist)), cp = Math.cos(ph), ly = smooth(115, 34, cam.dist) * 1.6;
+    let px = cam.tx + cam.dist * cp * Math.sin(cam.th), py = cam.dist * Math.sin(ph), pz = cam.tz + cam.dist * cp * Math.cos(cam.th);
+    /* yakında kamera binanın içine girmesin: hedeften kameraya giden çizgi bir binaya çarparsa kamera binanın önüne gelir */
+    if (cam.dist < 160) { const t = camHit(cam.tx, ly, cam.tz, px, py, pz); if (t < 1) { const k = Math.max(0.12, t - 0.03); px = cam.tx + (px - cam.tx) * k; py = ly + (py - ly) * k; pz = cam.tz + (pz - cam.tz) * k; } }
+    camera.position.set(px, py, pz);
+    camera.lookAt(cam.tx, ly, cam.tz);
+  }
+
+  /* binaların kutuları (kamera çarpışması için): dükkân yerleri, köşe binaları, saat kulesi */
+  let camBoxes = null;
+  function buildCamBoxes() {
+    camBoxes = [{ x0: -2.9, x1: 2.9, z0: -2.9, z1: 2.9, y1: 36 }];
+    Object.keys(SL).forEach(did => SL[did].forEach(s => {
+      const ps = [[-8, -14], [8, -14], [-8, 0], [8, 0]].map(([lx, lz]) => s.f.w(lx, 0, lz));
+      camBoxes.push({ x0: Math.min(...ps.map(p => p.x)) - 0.3, x1: Math.max(...ps.map(p => p.x)) + 0.3, z0: Math.min(...ps.map(p => p.z)) - 0.3, z1: Math.max(...ps.map(p => p.z)) + 0.3, y1: s.H + (s.roof === 'tile' || s.roof === 'shed' ? 3.8 : 1.2) });
+    }));
+    Object.keys(CORN).forEach(did => CORN[did].forEach(c => camBoxes.push({ x0: c.x - 6.8, x1: c.x + 6.8, z0: c.z - 6.8, z1: c.z + 6.8, y1: c.H + (c.roof === 'tile' ? 3.8 : 1.2) })));
+  }
+  function camHit(ax, ay, az, bx, by, bz) {
+    if (!camBoxes) buildCamBoxes();
+    let best = 1;
+    const dx = bx - ax, dy = by - ay, dz = bz - az;
+    for (const b of camBoxes) {
+      let t0 = 0, t1 = 1;
+      const ax3 = [[ax, dx, b.x0, b.x1], [ay, dy, -1, b.y1], [az, dz, b.z0, b.z1]];
+      let ok = true;
+      for (const [o, d, lo, hi] of ax3) {
+        if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) { ok = false; break; } continue; }
+        let u0 = (lo - o) / d, u1 = (hi - o) / d; if (u0 > u1) { const q = u0; u0 = u1; u1 = q; }
+        t0 = Math.max(t0, u0); t1 = Math.min(t1, u1); if (t0 > t1) { ok = false; break; }
+      }
+      if (ok && t0 > 0.001 && t0 < best) best = t0;
+    }
+    return best;
   }
 
   /* ---------- zaman, ışık ---------- */
-  const C_NIGHT = '#0d1f3c', C_DAY = '#9fd2ea', C_TW = '#ee9a6a';
+  /* 0.4.2: gece okunur olsun. Gölge veren ışık geceleri ay olur (mavi, yüksekten), ortam ışığı mavi kalır ama karartmaz;
+     gündüz sıcak ve parlak, gece serin ve mavi: fark renkten anlaşılır, karanlıktan değil. */
+  const C_NIGHT = '#1d3563', C_DAY = '#9fd2ea', C_TW = '#ee9a6a';
+  const MOON_DIR = (() => { const v = { x: -0.42, y: 0.78, z: 0.46 }, l = Math.hypot(v.x, v.y, v.z); return { x: v.x / l, y: v.y / l, z: v.z / l }; })();
   let skyCol = null, tmpA = null, tmpB = null;
   let forcedH = null;
   function currentH() {
@@ -844,19 +914,24 @@
     tmpA.set(C_NIGHT).lerp(tmpB.set(C_DAY), info.day); skyCol.copy(tmpA).lerp(tmpB.set(C_TW), info.tw * 0.75);
     scene.background = skyCol; scene.fog.color.copy(skyCol);
     scene.fog.near = cam.dist * 1.1 + 120; scene.fog.far = cam.dist * 3.2 + 500;
-    const sunUp = smooth(-2, 5, info.el * 180 / Math.PI);
-    sun.intensity = 3.0 * sunUp; sun.color.set('#fff3e0').lerp(tmpB.set('#ff9c5a'), clamp(1 - info.el / 0.3, 0, 1) * 0.95);
-    const d = info.dir; sun.position.set(cam.tx + d.x * 420, d.y * 420, cam.tz + d.z * 420); sun.target.position.set(cam.tx, 0, cam.tz); sun.target.updateMatrixWorld();
-    const S = clamp(cam.dist * 0.62, 120, 340), sc = sun.shadow.camera;
-    if (Math.abs(sc.right - S) > 8) { sc.left = -S; sc.right = S; sc.top = S; sc.bottom = -S; sc.updateProjectionMatrix(); }
-    hemi.intensity = lerp(0.36, 0.98, info.day) + info.tw * 0.18; hemi.color.set('#2a3f6b').lerp(tmpB.set('#d4e8ff'), info.day).lerp(tmpB.set('#ffb48a'), info.tw * 0.45); hemi.groundColor.set('#141c28').lerp(tmpB.set('#8a7458'), info.day);
-    moon.intensity = 0.55 * info.night;
-    waterMat.color.set('#0b2a44').lerp(tmpB.set('#2b8cb3'), info.day).lerp(tmpB.set('#c9826a'), info.tw * 0.25);
+    const deg = info.el * 180 / Math.PI, sunUp = smooth(-2, 5, deg), mw = smooth(1, -5, deg);
+    /* ışığın yönü güneşten aya döner; güneş batarken ışık zaten zayıf olduğu için geçiş göze batmaz */
+    const sd = info.dir, dx = lerp(sd.x, MOON_DIR.x, mw), dy = lerp(sd.y, MOON_DIR.y, mw), dz = lerp(sd.z, MOON_DIR.z, mw), dl = Math.hypot(dx, dy, dz) || 1;
+    sun.intensity = 3.0 * sunUp + 1.15 * info.night;
+    sun.color.set('#fff3e0').lerp(tmpB.set('#ff9c5a'), clamp(1 - info.el / 0.3, 0, 1) * 0.95 * (1 - mw)).lerp(tmpB.set('#b9c9ff'), mw);
+    sun.position.set(cam.tx + dx / dl * 420, dy / dl * 420, cam.tz + dz / dl * 420); sun.target.position.set(cam.tx, 0, cam.tz); sun.target.updateMatrixWorld();
+    const S = clamp(cam.dist * 0.62, cam.dist < 110 ? 48 : 120, 340), sc = sun.shadow.camera;
+    if (Math.abs(sc.right - S) > Math.max(3, S * 0.06)) { sc.left = -S; sc.right = S; sc.top = S; sc.bottom = -S; sc.updateProjectionMatrix(); }
+    hemi.intensity = lerp(0.82, 0.98, info.day) + info.tw * 0.18;
+    hemi.color.set('#6b84c6').lerp(tmpB.set('#d4e8ff'), info.day).lerp(tmpB.set('#ffb48a'), info.tw * 0.45); hemi.groundColor.set('#2c3550').lerp(tmpB.set('#8a7458'), info.day);
+    /* gölgede kalan yüzler kapkara olmasın: karşı yönden zayıf, serin bir dolgu ışığı */
+    moon.intensity = 0.35 * info.night; moon.position.set(cam.tx - MOON_DIR.x * 300, 200, cam.tz - MOON_DIR.z * 300);
+    waterMat.color.set('#1a4a78').lerp(tmpB.set('#2b8cb3'), info.day).lerp(tmpB.set('#c9826a'), info.tw * 0.25);
     const n = info.night;
     if (litWin) { litWin.visible = n > 0.04; MAT.lit.color.setScalar(clamp(n * 1.25, 0, 1)); }
-    MAT.lamp.color.set('#e4e7e9').lerp(tmpB.set('#ffe39a'), n); MAT.pool.opacity = 0.62 * n; MAT.headlight.color.setScalar(1);
+    MAT.lamp.color.set('#e4e7e9').lerp(tmpB.set('#ffe39a'), n); MAT.pool.opacity = 0.85 * n; MAT.headlight.color.setScalar(1);
     MAT.lampRoom.color.set('#cfe3ea').lerp(tmpB.set('#fff1b0'), n);
-    MAT.sign.emissiveIntensity = 0.55 * n; MAT.clock.emissiveIntensity = 0.7 * n;
+    MAT.sign.emissiveIntensity = 0.95 * n; MAT.clock.emissiveIntensity = 0.9 * n;
     if (beam) { beam.material.opacity = 0.085 * n; beamPivot.visible = n > 0.05; beamPivot.rotation.y += dt * 0.9; }
     MAT.glass.color.setScalar(clamp(n * 1.3, 0, 1));
     /* kepenk ve vitrin ışıkları */
@@ -892,6 +967,7 @@
       waterTime.value += dt;
       spawnTick(dt, info);
       updateWalkers(dt);
+      if (DET) { try { DET.update(dt, info, H); } catch (e) { console.warn('Ultra detay kapandı:', e); try { DET.off(); } catch (x) { } DET = null; } }
       updateCars(dt, info);
       boats.forEach(b => { b.m.position.y = -1.2 + Math.sin(waterTime.value * 1.3 + b.ph) * 0.25; b.m.rotation.z = Math.sin(waterTime.value * 1.1 + b.ph) * 0.05; b.m.rotation.x = Math.sin(waterTime.value * 0.8 + b.ph) * 0.03; });
       const fz = ((waterTime.value * 7) % 1300) - 700; ferry.position.set(-318, -0.6 + Math.sin(waterTime.value) * 0.15, fz); ferry.visible = !timeFixed ? info.hour > 6 && info.hour < 23.5 : true;
@@ -952,6 +1028,8 @@
     if (!mounted || failed) return;
     try {
       W = world; ST = state || {};
+      const lg = world ? M.player(world).logo || '' : '';
+      if (lg !== brandLogo && atlasCv) { brandLogo = lg; drawAtlas(atlasCv); TEX.atlas.needsUpdate = true; }
       if (ST.secPerHour) secPerHour = ST.secPerHour;
       if (ST.fixedDay) { timeFixed = true; } else if (ST.H != null && timeFixed) { timeFixed = false; timeH = ST.H; timeAt = performance.now(); }
       const pj = world && M.player(world).job ? M.player(world).job.shopId : '';
@@ -1005,6 +1083,6 @@
     if (opts.onFail) opts.onFail(e);
   }
   /* test ve ekran görüntüsü için küçük kapı: kamerayı ve saati ayarla */
-  const _dbg = { setCam: c => { Object.assign(goal, c); Object.assign(cam, c); }, forceH: H => { forcedH = H; timeFixed = false; } };
-  root.LimanSehir3D = { _dbg, supported, mount, draw, pulse, setTime, nightOf, pause, mounted: () => mounted, failed: () => failed, PLATES: DPOS, stats: () => renderer ? { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pr: renderer.getPixelRatio(), degraded, buildMs } : null };
+  const _dbg = { setCam: c => { Object.assign(goal, c); Object.assign(cam, c); }, forceH: H => { forcedH = H; timeFixed = false; }, walk: (n, did) => { for (let i = 0; i < n; i++) spawnWalker(null, true, did); } };
+  root.LimanSehir3D = { _dbg, supported, mount, draw, pulse, setTime, nightOf, pause, mounted: () => mounted, failed: () => failed, PLATES: DPOS, stats: () => renderer ? { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pr: renderer.getPixelRatio(), degraded, buildMs, det: DET ? DET.stats() : null } : null };
 })(typeof window !== 'undefined' ? window : globalThis);
