@@ -2,6 +2,27 @@
 
 Oyun menüsünün altında hangi sürümün açık olduğu yazar ("Sürüm 0.3.0"). Yayındaki sürümü buradan kontrol edebilirsin.
 
+## 0.4.1 · Kod düzeni (oyun aynı) (8 Aralık 2026)
+
+- Oyunda değişiklik yok; bütün testler 0.4.0 ile birebir aynı sonucu veriyor.
+- Motor 12, arayüz 13 dosyaya bölündü (oyun/motor/, oyun/arayuz/). Bir işte yalnız ilgili dosya okunur.
+- arac/ klasörü: kod haritası (harita.js), sürüm (surum.js), yama zip'i (yama.js).
+- Test ortamı dosya sırasını index.html'den okuyor.
+
+## 0.4.0 · Altın, nakit ve Liman Postası (8 Aralık 2026)
+
+- Şehir sıralaması artık altınla yapılıyor. Kazanılan para Banka sekmesindeki kuyumcuda çeyrek altına çevrilebiliyor; sıralamada tam altın görünüyor (1 tam = 4 çeyrek).
+- Sezon puanı: elindeki altın + altına çevrilmemiş servetin yarısı. Sezon bitince bu hesap kesinleşiyor, borç tam düşülüyor. Altın fiyatı herkes için aynı; 2001 krizinde sıçrıyor.
+- Nakit ve kart: kartla ödeyen müşterinin payı semte ve yıla göre artıyor. Kart parası komisyonu kesilip bir hafta sonra yatıyor; POS cihazı olmayan dükkân kartlı müşterinin bir kısmını kaybediyor.
+- Nakit dükkânın çekmecesinde birikiyor ve soyguncuları çekiyor. Bankaya yatırmak bedava; çelik kasa, para nakliyesi ve müdür nakdi koruyor. Rakipler de soyulabiliyor.
+- Liman Postası: her pazar sabahı yeni sayı. Manşet, altın fiyatı, asayiş, ihaleler, şehirden haberler, şehrin en zenginleri, hava durumu ve seri ilanlar. Yeni Gazete sekmesinde.
+- Marka: menüden şirketine logo seçebiliyorsun. Logo 3D şehirde dükkân bayrağında, sıralamada, gazetede ve profil kartında görünüyor.
+- Kazanç dengesi: tek bir kahve dükkânı bile maaşın yaklaşık 1,5 katı kazandırıyor. Kahvenin fiyatı 3,50 ₺ oldu; rakipler ancak pazarda daha yüksek kâr görünce geliyor.
+- Sözleşmeli iş bir başlangıç: birikimin (kasa + altın) 20.000 ₺'yi geçince yeni ilan gelmiyor.
+- Rakipler kasalarındaki fazlanın bir kısmını artık altına çeviriyor; Anadolu Holding'in bir kısmı temettü olarak şehirden çıkıyor.
+- Çıraklık 24 adım oldu: nakdi bankaya yatırmak ve altın eklendi.
+- Kayıt biçimi aynı (`v: 2`). 0.3 kayıtları açılıyor; eksik alanlar varsayılanla doluyor. 0.3'e geri dönülürse kayıt açılır ama altın ve çekmecedeki nakit görünmez olur.
+
 ## 0.3.0 · 3D şehir (8 Aralık 2026)
 
 - Harita üç boyutlu liman şehrine dönüştü: limanda vinçler ve yük gemisi, deniz feneri, marina, kumsal, stadyum, tepeler.

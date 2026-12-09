@@ -12,6 +12,8 @@ window.LIMAN = window.LIMAN || {};   // bu satıra dokunma
    ilanSayisi : her hafta açılan ilan sayısı
    unvanlar   : sektöre göre iş unvanı
    carpanlar  : sektöre göre maaş çarpanı
+   ilanTavani : birikimin (kasa + altın) bu tutarı geçerse yeni ilan gelmez;
+                sözleşmeli iş bir başlangıçtır, kalıcı geçim yolu değil (₺)
    ============================================================ */
 
 LIMAN.isler = {
@@ -19,5 +21,6 @@ LIMAN.isler = {
   sureler: [2, 4],
   ilanSayisi: 5,
   unvanlar: { kahve: 'Barista', bufe: 'Tezgâhtar', video: 'Kasa görevlisi', atari: 'Salon görevlisi', netkafe: 'Teknik görevli', gsm: 'Satış danışmanı' },
-  carpanlar: { kahve: 0.9, bufe: 0.95, video: 1.0, atari: 1.05, netkafe: 1.15, gsm: 1.1 }
+  carpanlar: { kahve: 0.9, bufe: 0.95, video: 1.0, atari: 1.05, netkafe: 1.15, gsm: 1.1 },
+  ilanTavani: 20000
 };

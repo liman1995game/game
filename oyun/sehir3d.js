@@ -156,14 +156,25 @@
     gsm: 'M7.8 3h4.4a1.8 1.8 0 0 1 1.8 1.8v10.4a1.8 1.8 0 0 1 -1.8 1.8h-4.4a1.8 1.8 0 0 1 -1.8 -1.8v-10.4a1.8 1.8 0 0 1 1.8 -1.8z M8 6h4M14 3V1.5',
     inv: 'M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z'
   };
-  const TILES = ['kahve', 'bufe', 'video', 'atari', 'netkafe', 'gsm', 'inv', 'kiralik', 'satilik', 'liman', 'uni', 'stad', 'kontor', 'dondurma', 'simit', 'cay'];
-  function tileUV(key) { let i = TILES.indexOf(key); if (i < 0) i = TILES.indexOf('inv'); const col = i % 2, row = Math.floor(i / 2); return [col * 0.5 + 0.004, 1 - (row + 1) / 8 + 0.006, col * 0.5 + 0.496, 1 - row / 8 - 0.006]; }
+  /* atlas: 2 sütun x 9 satır tabela; son satırın solu oyuncunun logolu bayrağı (marka) */
+  const TILES = ['kahve', 'bufe', 'video', 'atari', 'netkafe', 'gsm', 'inv', 'kiralik', 'satilik', 'liman', 'uni', 'stad', 'kontor', 'dondurma', 'simit', 'cay', 'marka'];
+  const AROWS = 9, AH = AROWS * 128;
+  function tileUV(key) { let i = TILES.indexOf(key); if (i < 0) i = TILES.indexOf('inv'); const col = i % 2, row = Math.floor(i / 2); return [col * 0.5 + 0.004, 1 - (row + 1) / AROWS + 0.006, col * 0.5 + 0.496, 1 - row / AROWS - 0.006]; }
+  /* bayrak karesi: marka satırının solundaki 220x128'lik bölge (bayrağın en-boy oranı) */
+  function brandUV() { const i = TILES.indexOf('marka'), row = Math.floor(i / 2); return [0.006, 1 - (row + 1) / AROWS + 0.006, 220 / 1024 - 0.004, 1 - row / AROWS - 0.006]; }
+  let brandLogo = null, atlasCv = null;
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function drawAtlas(cnv) {
-    const c = cnv.getContext('2d'); c.clearRect(0, 0, 1024, 1024);
+    const c = cnv.getContext('2d'); c.clearRect(0, 0, 1024, AH);
     const fit = (txt, font, max, size) => { let s = size; c.font = font.replace('#', s); while (c.measureText(txt).width > max && s > 20) { s -= 2; c.font = font.replace('#', s); } return s; };
     TILES.forEach((key, i) => {
       const x = (i % 2) * 512, y = Math.floor(i / 2) * 128;
+      if (key === 'marka') {
+        const L = root.LIMAN && Array.isArray(root.LIMAN.logolar) ? root.LIMAN.logolar : [], lg = L.find(l => l.id === brandLogo) || L[0];
+        c.save(); c.fillStyle = TOM; c.fillRect(x, y, 220, 128); c.lineWidth = 8; c.strokeStyle = INK; c.strokeRect(x + 4, y + 4, 212, 120);
+        if (lg) { c.translate(x + 110 - 50, y + 64 - 50); c.scale(5, 5); c.lineWidth = 1.9; c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = '#ffffff'; try { c.stroke(new Path2D(lg.yol)); } catch (e) { } }
+        c.restore(); return;
+      }
       let bg = '#2c3e4f', fg = '#ffffff', txt = key.toUpperCase(), icon = ICONS[key], sub = '';
       if (SECCOL[key]) { bg = SECCOL[key][0]; fg = key === 'video' ? '#ffd23f' : '#ffffff'; txt = SIGNTXT[key]; }
       if (key === 'inv') { bg = '#3d5a73'; txt = 'YENİ İŞ'; }
@@ -521,7 +532,10 @@
         if (sid === 'atari') { [-5.6, -2.8, 0].forEach((x, i) => box(B, 2.0, 1.9, 0.1, x, 0.9, 0.5, ['#ff5fb3', '#7df9ff', '#ffd23f'][i], f)); box(B, 1.6, 3.0, 1.2, -6.4, 0, 1.4, '#7b2fa0', f, 0, O); box(B, 1.2, 0.9, 0.1, -6.4, 1.7, 2.02, '#7df9ff', f); }
         if (sid === 'netkafe') { const dx = 4, dz = -6; cyl(B, 0.08, 0.08, 1.2, dx, info.H, dz, '#5c656b', f, 5); cyl(B, 1.7, 0.25, 0.5, dx, info.H + 1.4, dz, '#eef1f2', f, 12, null, -0.9); [-5.6, -2.8, 0].forEach(x => box(B, 1.8, 1.2, 0.1, x, 1.3, 0.5, '#1d2b36', f)); }
         if (sid === 'gsm') { box(B, 0.25, 7, 0.25, 4.5, info.H, -6, '#5c656b', f); box(B, 2.4, 0.12, 0.12, 4.5, info.H + 6.2, -6, '#5c656b', f); box(B, 1.6, 2.2, 0.6, -6.1, 0, 1.2, '#ffd23f', f, 0, O); quad(TX, 1.5, 0.5, -6.1, 1.85, 1.52, f, 0, tileUV('kontor')); }
-        if (mine) { box(B, 0.16, 4.2, 0.16, 6.4, info.H, -2.2, '#34414b', f); box(B, 2.6, 1.5, 0.08, 7.75, info.H + 2.5, -2.2, TOM, f, 0, O); }
+        if (mine) {
+          box(B, 0.16, 4.2, 0.16, 6.4, info.H, -2.2, '#34414b', f); box(B, 2.6, 1.5, 0.08, 7.75, info.H + 2.5, -2.2, TOM, f, 0, O);
+          quad(TX, 2.5, 1.42, 7.75, info.H + 3.25, -2.15, f, 0, brandUV()); quad(TX, 2.5, 1.42, 7.75, info.H + 3.25, -2.25, f, Math.PI, brandUV());
+        }
         if (sh.frozen) quad(TX, 6, 1.6, -2.8, 2.1, 0.62, f, 0, tileUV('satilik'));
         if (sh.id === pj) box(B, 0.01, 0.01, 0.01, 0, 0, 0, SUN, f);
       }
@@ -718,7 +732,7 @@
     moon = new T.DirectionalLight('#9db4e6', 0); moon.position.set(-160, 300, 180); scene.add(moon);
     scene.fog = new T.Fog('#9fd2ea', 700, 2000);
 
-    const atlas = document.createElement('canvas'); atlas.width = atlas.height = 1024; drawAtlas(atlas);
+    const atlas = document.createElement('canvas'); atlas.width = 1024; atlas.height = AH; atlasCv = atlas; drawAtlas(atlas);
     TEX.atlas = new T.CanvasTexture(atlas); TEX.atlas.colorSpace = T.SRGBColorSpace; TEX.atlas.anisotropy = 4;
     const clockC = document.createElement('canvas'); clockC.width = clockC.height = 256; drawClock(clockC);
     TEX.clock = new T.CanvasTexture(clockC); TEX.clock.colorSpace = T.SRGBColorSpace;
@@ -952,6 +966,8 @@
     if (!mounted || failed) return;
     try {
       W = world; ST = state || {};
+      const lg = world ? M.player(world).logo || '' : '';
+      if (lg !== brandLogo && atlasCv) { brandLogo = lg; drawAtlas(atlasCv); TEX.atlas.needsUpdate = true; }
       if (ST.secPerHour) secPerHour = ST.secPerHour;
       if (ST.fixedDay) { timeFixed = true; } else if (ST.H != null && timeFixed) { timeFixed = false; timeH = ST.H; timeAt = performance.now(); }
       const pj = world && M.player(world).job ? M.player(world).job.shopId : '';

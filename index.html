@@ -6,8 +6,8 @@
 <title>Liman 1995</title>
 <meta name="description" content="Liman 1995: 90'ların bir liman şehrinde geçen, saati herkes için aynı akan ücretsiz tarayıcı tycoon oyunu.">
 <meta name="claude:search" content="Liman 1995, 1990'ların kurgusal bir liman şehrinde geçen tarayıcı tycoon oyunu. 3D liman şehrinde global saat herkes için aynı akar; oyuncu sözleşmeli çalışarak başlar, büfe, kahve, video kulübü ve atari salonunda çalışıp 3-4 maaşla kendi kahve dükkânını açar. Necmi Usta'lı çıraklık, kişisel gelişim becerileri, bilgi defteri, gerçek olaylar takvimi ve sezon madalyaları var.">
-<link rel="stylesheet" href="oyun/yazitipleri.css?v=0.3.0">
-<link rel="stylesheet" href="oyun/stil.css?v=0.3.0">
+<link rel="stylesheet" href="oyun/yazitipleri.css?v=0.4.1">
+<link rel="stylesheet" href="oyun/stil.css?v=0.4.1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123d55'/%3E%3Cpath d='M6 21h20l-4 6H10z' fill='%23ff4d2e'/%3E%3Cpath d='M16 21V5' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M17 6l8 13h-8z' fill='%23ffc83d'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -22,9 +22,9 @@
   </div>
   <div class="stats">
     <div class="stat"><span>Kasa</span><b class="num" id="hCash">—</b></div>
-    <div class="stat"><span>Şirket değeri</span><b class="num" id="hNw">—</b></div>
+    <div class="stat" title="Elindeki altın. Şehir sıralaması altınla yapılır (1 tam = 4 çeyrek)."><span>Altın</span><b class="num" id="hGold">—</b></div>
     <div class="stat"><span id="hNetL">Bu hafta</span><b class="num" id="hNet">—</b></div>
-    <div class="stat"><span>Şehirde</span><b class="num" id="hRank">—</b></div>
+    <div class="stat" title="Sezon puanına göre: altının + altına çevrilmemiş servetinin yarısı"><span>Şehirde</span><b class="num" id="hRank">—</b></div>
   </div>
   <div class="ctl menuctl">
     <button class="chunky ghost" id="devChip">Çırak</button>
@@ -52,6 +52,7 @@
       <button data-tab="dukkan" role="tab">Dükkânlar</button>
       <button data-tab="soz" role="tab">Sözleşme</button>
       <button data-tab="sehir" role="tab">Şehir</button>
+      <button data-tab="gazete" role="tab">Gazete</button>
       <button data-tab="banka" role="tab">Banka</button>
       <button data-tab="gelisim" role="tab">Gelişim</button>
     </nav>
@@ -68,6 +69,7 @@
         <p class="sub">Bir liman şehri, beş semt, sekiz yıl. Herkes başkasının dükkânında sözleşmeli çalışarak başlar; birkaç maaşla kendi kahve dükkânını açar.</p>
         <div class="clocknow" id="menuClock"></div>
         <div class="field"><label class="lbl" for="stName">Adın ya da şirketinin adı</label><input type="text" id="stName" maxlength="28" placeholder="Yeni Esnaf" autocomplete="off"></div>
+        <div class="field"><span class="lbl" id="logoLbl">Şirketinin logosu: dükkân bayrağında, sıralamada ve gazetede görünür</span><div class="logos" id="logoPick" role="radiogroup" aria-labelledby="logoLbl"></div></div>
         <div class="field"><label class="chk"><input type="checkbox" id="stSound" checked><span>Ses açık<small>Bağlanırken modem çalar, hafta kapanınca kasa şıngırdar.</small></span></label></div>
         <div class="field" id="viewBox" hidden><span class="lbl">Harita</span><div class="qseg" role="group" aria-label="Harita görünümü"><button type="button" data-view="3d" aria-pressed="true">3D şehir</button><button type="button" data-view="2d" aria-pressed="false">Klasik</button></div></div>
         <div class="go"><button class="chunky" id="goLive" hidden>Şehre gir</button><button class="chunky" id="goTut">Çıraklığa başla</button></div>
@@ -79,11 +81,11 @@
       <div class="panelbox">
         <h3>Bu sürümde</h3>
         <ul>
-          <li><b>3D liman şehri.</b> Güneş global saatle doğup batar, kapanışta kepenkler iner, saat kulesi herkesin gördüğü saati gösterir. İstersen klasik haritaya geçebilirsin.</li>
-          <li><b>Saat herkes için aynı.</b> Sezon belli bir anda başlar; oyunu ne zaman açarsan aç, herkes aynı gün ve saati görür. Bir oyun günü 45 dakika, bir sezon 3 ay.</li>
-          <li><b>Sözleşmeli başlangıç.</b> Büfede, kahvede, atari salonunda çalış; her işte o sektörün sırlarını öğren. 3-4 maaşla dükkânını aç.</li>
-          <li><b>Kişisel gelişim.</b> Satış, Pazarlık ve Yönetim becerilerin sezondan sezona taşınır.</li>
-          <li><b>Gerçek olaylar.</b> Krizler, modalar ve maç günleri takvimden gelir. <a href="takvim.html">Olay takvimi</a></li>
+          <li><b>Altınla sıralama.</b> Kazandığını kuyumcuda çeyrek altına çevir; şehir sıralaması tam altınla yapılır. Parayı işte tutmak büyütür, altına çevirmek puanı kilitler.</li>
+          <li><b>Nakit ve kart.</b> Nakit çekmecede birikir ve soyguncuları çeker; bankaya yatır, çelik kasa al ya da para nakliyesi tut. Kart parası komisyonla bir hafta sonra yatar.</li>
+          <li><b>Liman Postası.</b> Her pazar sabahı yeni sayı: manşet, altın fiyatı, asayiş, ihaleler, şehrin en zenginleri ve seri ilanlar.</li>
+          <li><b>Marka.</b> Şirketine logo seç; dükkân bayraklarında dalgalansın.</li>
+          <li><b>Kolay başlangıç.</b> Tek bir kahve dükkânı bile maaştan iyi kazandırır; asıl servet iyi yönetimle gelir.</li>
         </ul>
         <h3 style="margin-top:14px">Sırada</h3>
         <ul>
@@ -114,21 +116,48 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <!-- veri: bu dosyaları düzenleyerek oyunu güncellersin -->
-<script src="veri/ayarlar.js?v=0.3.0"></script>
-<script src="veri/semtler/semtler.js?v=0.3.0"></script>
-<script src="veri/sektorler/sektorler.js?v=0.3.0"></script>
-<script src="veri/olaylar/olaylar.js?v=0.3.0"></script>
-<script src="veri/isler/isler.js?v=0.3.0"></script>
-<script src="veri/gelisim/gelisim.js?v=0.3.0"></script>
-<script src="veri/rakipler/rakipler.js?v=0.3.0"></script>
+<script src="veri/ayarlar.js?v=0.4.1"></script>
+<script src="veri/semtler/semtler.js?v=0.4.1"></script>
+<script src="veri/sektorler/sektorler.js?v=0.4.1"></script>
+<script src="veri/olaylar/olaylar.js?v=0.4.1"></script>
+<script src="veri/isler/isler.js?v=0.4.1"></script>
+<script src="veri/gelisim/gelisim.js?v=0.4.1"></script>
+<script src="veri/rakipler/rakipler.js?v=0.4.1"></script>
+<script src="veri/odeme/odeme.js?v=0.4.1"></script>
+<script src="veri/altin/altin.js?v=0.4.1"></script>
+<script src="veri/gazete/gazete.js?v=0.4.1"></script>
+<script src="veri/marka/marka.js?v=0.4.1"></script>
 <!-- oyun: kurallar ve ekran -->
-<script src="oyun/surum.js?v=0.3.0"></script>
-<script src="oyun/motor.js?v=0.3.0"></script>
-<script src="oyun/saat.js?v=0.3.0"></script>
-<script src="oyun/harita.js?v=0.3.0"></script>
-<script src="oyun/ciraklik.js?v=0.3.0"></script>
-<script src="oyun/3d/three.min.js?v=0.3.0"></script>
-<script src="oyun/sehir3d.js?v=0.3.0"></script>
-<script src="oyun/arayuz.js?v=0.3.0"></script>
+<script src="oyun/surum.js?v=0.4.1"></script>
+<script src="oyun/motor.js?v=0.4.1"></script>
+<script src="oyun/motor/veri.js?v=0.4.1"></script>
+<script src="oyun/motor/nakit.js?v=0.4.1"></script>
+<script src="oyun/motor/altin.js?v=0.4.1"></script>
+<script src="oyun/motor/gazete.js?v=0.4.1"></script>
+<script src="oyun/motor/hafta.js?v=0.4.1"></script>
+<script src="oyun/motor/is.js?v=0.4.1"></script>
+<script src="oyun/motor/ihale.js?v=0.4.1"></script>
+<script src="oyun/motor/rakipler.js?v=0.4.1"></script>
+<script src="oyun/motor/final.js?v=0.4.1"></script>
+<script src="oyun/motor/oyuncu.js?v=0.4.1"></script>
+<script src="oyun/motor/son.js?v=0.4.1"></script>
+<script src="oyun/saat.js?v=0.4.1"></script>
+<script src="oyun/harita.js?v=0.4.1"></script>
+<script src="oyun/ciraklik.js?v=0.4.1"></script>
+<script src="oyun/3d/three.min.js?v=0.4.1"></script>
+<script src="oyun/sehir3d.js?v=0.4.1"></script>
+<script src="oyun/arayuz.js?v=0.4.1"></script>
+<script src="oyun/arayuz/menu.js?v=0.4.1"></script>
+<script src="oyun/arayuz/ust.js?v=0.4.1"></script>
+<script src="oyun/arayuz/sekme-is.js?v=0.4.1"></script>
+<script src="oyun/arayuz/sekme-semt.js?v=0.4.1"></script>
+<script src="oyun/arayuz/sekme-dukkan.js?v=0.4.1"></script>
+<script src="oyun/arayuz/sekme-sehir.js?v=0.4.1"></script>
+<script src="oyun/arayuz/sekme-banka.js?v=0.4.1"></script>
+<script src="oyun/arayuz/egitim.js?v=0.4.1"></script>
+<script src="oyun/arayuz/ses.js?v=0.4.1"></script>
+<script src="oyun/arayuz/pencereler.js?v=0.4.1"></script>
+<script src="oyun/arayuz/icat.js?v=0.4.1"></script>
+<script src="oyun/arayuz/olaylar.js?v=0.4.1"></script>
 </body>
 </html>
