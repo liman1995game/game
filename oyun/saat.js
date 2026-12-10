@@ -11,7 +11,7 @@
   const DAY = 86400000;
 
   function testSpeed() {
-    try { const q = new URLSearchParams(root.location ? root.location.search : ''); const v = q.get('test'); if (v === null) return 0; const n = Number(v); return n >= 1 ? Math.min(5000, n) : 60; } catch (e) { return 0; }
+    try { const q = new URLSearchParams(root.location ? root.location.search : ''); const v = q.get('test'); if (v === null) return root.LIMAN_ONIZLEME && root.LIMAN_ONIZLEME.hiz > 0 ? Math.min(5000, root.LIMAN_ONIZLEME.hiz) : 0; const n = Number(v); return n >= 1 ? Math.min(5000, n) : 60; } catch (e) { return 0; }
   }
   function store(k, v) { try { if (v === undefined) return root.localStorage.getItem(k); root.localStorage.setItem(k, v); } catch (e) { return null; } return null; }
 

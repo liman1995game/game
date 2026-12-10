@@ -86,7 +86,7 @@
   }
 
   /* haftalık sabit gider: kira, ücret, POS kirası */
-  function fixedOf(g, s, d, sec) { return rentOf(g, d) * sec.rentF + (s.wageRate || d.wage) * s.staff + (hasPos(g, s) ? C.pay.posRent : 0); }
+  function fixedOf(g, s, d, sec) { return rentOf(g, d) * sec.rentF + (s.wageRate || d.wage) * (sec.wageF || 1) * s.staff + (hasPos(g, s) ? C.pay.posRent : 0); }
 
   function chargeFixed(g, list, d, sec, frac) {
     list.forEach(s => {
@@ -155,6 +155,8 @@
       g.hist.push({ t, you: Math.round(nw), top: Math.round(r[0].nw), topName: r[0].f.name, s: +(me ? me.score : 0).toFixed(1), ts: +r[0].score.toFixed(1) });
     }
     if (t % 52 === 51) LM.yearAwards(g);
+    /* yapay zekâ deneyimi (motor/yz.js): müdavimler, hayal basamakları, köşe zamanı */
+    if (g.yz && LM.yzHafta) LM.yzHafta(g);
     g.lastWeek = { t, net: Math.round(p.wk.net || 0), salary: Math.round(p.wk.salary || 0), cash: Math.round(p.cash) };
     g.t = t + 1;
     if (g.t >= C.WEEKS) LM.finish(g);

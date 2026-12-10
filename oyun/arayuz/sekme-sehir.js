@@ -47,11 +47,12 @@
   function tabGazete() {
     const w = W(), z = w.paper, P = C().paper;
     let h = '';
-    if (!z) h += '<div class="empty">Liman Postası pazar sabahı çıkar. İlk sayı bu hafta kapanınca kapında.</div>';
+    const kose = U.koseKutu ? U.koseKutu(w) : '';
+    if (!z) h += kose + '<div class="empty">Liman Postası pazar sabahı çıkar. İlk sayı bu hafta kapanınca kapında.</div>';
     else {
       const ch = z.gold.prev ? z.gold.p / z.gold.prev - 1 : 0, mine = z.top.findIndex(x => x.me);
       h += '<article class="paper"><div class="pmast">' + esc(P.name) + '</div><div class="pmeta"><span>Sayı ' + z.no + '</span><span>Pazar, ' + esc(z.date) + '</span><span>Fiyatı ' + esc(P.price) + '</span></div>' + (P.motto ? '<div class="pmotto">' + esc(P.motto) + '</div>' : '');
-      h += '<h3 class="phead">' + esc(z.head) + '</h3>' + (z.sub ? '<p class="psub">' + esc(z.sub) + '</p>' : '');
+      h += '<h3 class="phead">' + esc(z.head) + '</h3>' + (z.sub ? '<p class="psub">' + esc(z.sub) + '</p>' : '') + kose;
       h += '<div class="pcols"><section><h4>Kuyumcular Çarşısı</h4><p class="pgold"><b class="num">' + money(z.gold.p) + '</b> çeyrek <span class="' + (ch > 0.001 ? 'pos' : ch < -0.001 ? 'neg' : '') + '">' + (ch >= 0 ? '▲ ' : '▼ ') + pc1(Math.abs(ch)) + '</span></p><p>Alış ' + money(z.gold.ask) + ', bozdurma ' + money(z.gold.bid) + '. Banka faizi yıllık %' + Math.round(z.rate * 100) + '.</p></section>';
       h += '<section><h4>Hava</h4><p>' + esc(z.weather || 'Hava açık.') + '</p></section></div>';
       h += '<section><h4>Asayiş</h4>' + (z.robs.length ? '<ul>' + z.robs.map(r => '<li' + (r.me ? ' class="you"' : '') + '>' + esc(r.where) + ': ' + esc(r.name) + ', ' + money(r.loss) + ' nakit gitti.</li>').join('') + '</ul><p class="note">Emniyet uyarıyor: nakdi dükkânda biriktirmeyin.</p>' : '<p>Bu hafta soygun yok; emniyet müdürü memnun.</p>') + '</section>';

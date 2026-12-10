@@ -2,6 +2,11 @@
 
 Oyun menüsünün altında hangi sürümün açık olduğu yazar ("Sürüm 0.3.0"). Yayındaki sürümü buradan kontrol edebilirsin.
 
+## 0.4.4 · Hayal yolu altyapısı (10 Aralık 2026)
+
+- Yapay zekâ deneyimi altyapısı: hayal yolu (basamaklar yürüdükçe açılır), yapay zekâ kartları, müdavimler, kişisel gazete köşesi. Şimdilik yalnız Claude önizlemesinde açık; canlı sitede gizli.
+- Büyük fiyatlar binlik ayraçla yazılır.
+
 ## 0.4.3 · Sezon 1 açılışı (10 Aralık 2026)
 
 - Sezon 10 Aralık 2026 15:00'te (Türkiye saati) başlıyor

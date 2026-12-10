@@ -28,7 +28,7 @@
     $('#stSound').checked = settings.sound;
     const lg = myLogo();
     $('#logoPick').innerHTML = C().logos.map(l => '<button type="button" role="radio" data-logo="' + esc(l.id) + '" aria-checked="' + (l.id === lg) + '" title="' + esc(l.name) + '" aria-label="' + esc(l.name) + '">' + logoSvg(l.id, 22) + '</button>').join('');
-    $('#goLive').hidden = !done; $('#goTut').textContent = done ? 'Çıraklığı tekrar oyna' : 'Çıraklığa başla';
+    $('#goLive').hidden = !done && !(window.LIMAN_ONIZLEME && window.LIMAN_ONIZLEME.atla); $('#goTut').textContent = done ? 'Çıraklığı tekrar oyna' : 'Çıraklığa başla';
     $('#goTut').className = done ? 'chunky lite' : 'chunky';
     $('#tutNote').textContent = done ? 'Çıraklığı bitirdin. Şehirde saat akıyor.' : 'İlk seferde çıraklık zorunlu: 10 dakikada sözleşmeli işten kahve dükkânına.';
     const ss = Object.keys(c.seasons);
@@ -67,6 +67,7 @@
     U.mode = 'canli'; U.tut.on = false; U.T = null;
     const mine0 = M.shopsOf(U.G, 'p');
     U.tab = mine0.length ? 'dukkan' : 'is'; U.sel = mine0.length ? mine0[0].district : 'carsi'; U.bubble = null;
+    if (U.yzGiris) U.tab = U.yzGiris(U.G) || U.tab;
     $('#menuOv').hidden = true;
     const last = ls('sonGiris');
     U.lastTick = Date.now();

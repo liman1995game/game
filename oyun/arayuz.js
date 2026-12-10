@@ -29,7 +29,7 @@
 
   const sgn = n => (n > 0 ? '+' : '') + fmt(n) + ' ₺';
 
-  const tl2 = n => Number(n).toFixed(2).replace('.', ',') + ' ₺';
+  const tl2 = n => Math.abs(n) >= 1000 ? fmt(n) + ' ₺' : Number(n).toFixed(2).replace('.', ',') + ' ₺';
 
   const QN = ['', 'Ekonomik', 'Standart', 'Lüks'];
 
@@ -287,7 +287,7 @@
   function renderTab() {
     const el = $('#tab'), w = W(); if (!w) return;
     const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, st = el.scrollTop;
-    el.innerHTML = U.tab === 'is' ? U.tabIs() : U.tab === 'semt' ? U.tabSemt() : U.tab === 'dukkan' ? U.tabDukkan() : U.tab === 'soz' ? U.tabSoz() : U.tab === 'sehir' ? U.tabSehir() : U.tab === 'gazete' ? U.tabGazete() : U.tab === 'banka' ? U.tabBanka() : U.tabGelisim();
+    el.innerHTML = U.tab === 'hayal' && U.tabHayal ? U.tabHayal() : U.tab === 'is' ? U.tabIs() : U.tab === 'semt' ? U.tabSemt() : U.tab === 'dukkan' ? U.tabDukkan() : U.tab === 'soz' ? U.tabSoz() : U.tab === 'sehir' ? U.tabSehir() : U.tab === 'gazete' ? U.tabGazete() : U.tab === 'banka' ? U.tabBanka() : U.tabGelisim();
     if (U.tab === 'gazete' && U.paperUnread(w)) { U.paperSeen(w); const gb = $('#tabs button[data-tab="gazete"]'); if (gb) gb.textContent = 'Gazete'; }
     el.scrollTop = st;
     if (fk) { const f = el.querySelector('[data-k="' + fk + '"]'); if (f) f.focus({ preventScroll: true }); }

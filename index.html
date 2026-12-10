@@ -6,8 +6,8 @@
 <title>Liman 1995</title>
 <meta name="description" content="Liman 1995: 90'ların bir liman şehrinde geçen, saati herkes için aynı akan ücretsiz tarayıcı tycoon oyunu.">
 <meta name="claude:search" content="Liman 1995, 1990'ların kurgusal bir liman şehrinde geçen tarayıcı tycoon oyunu. 3D liman şehrinde global saat herkes için aynı akar; oyuncu sözleşmeli çalışarak başlar, büfe, kahve, video kulübü ve atari salonunda çalışıp 3-4 maaşla kendi kahve dükkânını açar. Necmi Usta'lı çıraklık, kişisel gelişim becerileri, bilgi defteri, gerçek olaylar takvimi ve sezon madalyaları var.">
-<link rel="stylesheet" href="oyun/yazitipleri.css?v=0.4.3">
-<link rel="stylesheet" href="oyun/stil.css?v=0.4.3">
+<link rel="stylesheet" href="oyun/yazitipleri.css?v=0.4.4">
+<link rel="stylesheet" href="oyun/stil.css?v=0.4.4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123d55'/%3E%3Cpath d='M6 21h20l-4 6H10z' fill='%23ff4d2e'/%3E%3Cpath d='M16 21V5' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M17 6l8 13h-8z' fill='%23ffc83d'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -47,6 +47,7 @@
   <aside class="panel">
     <div class="report" id="report" aria-live="polite"></div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Paneller">
+      <button data-tab="hayal" role="tab" hidden>Hayal</button>
       <button data-tab="is" role="tab">İş</button>
       <button data-tab="semt" role="tab">Semt</button>
       <button data-tab="dukkan" role="tab">Dükkânlar</button>
@@ -113,55 +114,58 @@
     <div id="invOut" aria-live="polite"></div>
   </div>
 </div>
+<div class="ov" id="yzOv" role="dialog" aria-modal="true" aria-labelledby="yzTitle" hidden><div class="dlg" id="yzBody" style="max-width:680px"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <!-- veri: bu dosyaları düzenleyerek oyunu güncellersin -->
-<script src="veri/ayarlar.js?v=0.4.3"></script>
-<script src="veri/semtler/semtler.js?v=0.4.3"></script>
-<script src="veri/sektorler/sektorler.js?v=0.4.3"></script>
-<script src="veri/olaylar/olaylar.js?v=0.4.3"></script>
-<script src="veri/isler/isler.js?v=0.4.3"></script>
-<script src="veri/isler/ekisler.js?v=0.4.3"></script>
-<script src="veri/isler/mesai.js?v=0.4.3"></script>
-<script src="veri/gelisim/gelisim.js?v=0.4.3"></script>
-<script src="veri/rakipler/rakipler.js?v=0.4.3"></script>
-<script src="veri/odeme/odeme.js?v=0.4.3"></script>
-<script src="veri/altin/altin.js?v=0.4.3"></script>
-<script src="veri/gazete/gazete.js?v=0.4.3"></script>
-<script src="veri/marka/marka.js?v=0.4.3"></script>
+<script src="veri/ayarlar.js?v=0.4.4"></script>
+<script src="veri/semtler/semtler.js?v=0.4.4"></script>
+<script src="veri/sektorler/sektorler.js?v=0.4.4"></script>
+<script src="veri/olaylar/olaylar.js?v=0.4.4"></script>
+<script src="veri/isler/isler.js?v=0.4.4"></script>
+<script src="veri/isler/ekisler.js?v=0.4.4"></script>
+<script src="veri/isler/mesai.js?v=0.4.4"></script>
+<script src="veri/gelisim/gelisim.js?v=0.4.4"></script>
+<script src="veri/rakipler/rakipler.js?v=0.4.4"></script>
+<script src="veri/odeme/odeme.js?v=0.4.4"></script>
+<script src="veri/altin/altin.js?v=0.4.4"></script>
+<script src="veri/gazete/gazete.js?v=0.4.4"></script>
+<script src="veri/marka/marka.js?v=0.4.4"></script>
 <!-- oyun: kurallar ve ekran -->
-<script src="oyun/surum.js?v=0.4.3"></script>
-<script src="oyun/motor.js?v=0.4.3"></script>
-<script src="oyun/motor/veri.js?v=0.4.3"></script>
-<script src="oyun/motor/nakit.js?v=0.4.3"></script>
-<script src="oyun/motor/altin.js?v=0.4.3"></script>
-<script src="oyun/motor/gazete.js?v=0.4.3"></script>
-<script src="oyun/motor/hafta.js?v=0.4.3"></script>
-<script src="oyun/motor/is.js?v=0.4.3"></script>
-<script src="oyun/motor/gundelik.js?v=0.4.3"></script>
-<script src="oyun/motor/ihale.js?v=0.4.3"></script>
-<script src="oyun/motor/rakipler.js?v=0.4.3"></script>
-<script src="oyun/motor/final.js?v=0.4.3"></script>
-<script src="oyun/motor/oyuncu.js?v=0.4.3"></script>
-<script src="oyun/motor/son.js?v=0.4.3"></script>
-<script src="oyun/saat.js?v=0.4.3"></script>
-<script src="oyun/harita.js?v=0.4.3"></script>
-<script src="oyun/ciraklik.js?v=0.4.3"></script>
-<script src="oyun/3d/three.min.js?v=0.4.3"></script>
-<script src="oyun/sehir3d.js?v=0.4.3"></script>
-<script src="oyun/sehir3d-detay.js?v=0.4.3"></script>
-<script src="oyun/arayuz.js?v=0.4.3"></script>
-<script src="oyun/arayuz/menu.js?v=0.4.3"></script>
-<script src="oyun/arayuz/ust.js?v=0.4.3"></script>
-<script src="oyun/arayuz/sekme-is.js?v=0.4.3"></script>
-<script src="oyun/arayuz/sekme-semt.js?v=0.4.3"></script>
-<script src="oyun/arayuz/sekme-dukkan.js?v=0.4.3"></script>
-<script src="oyun/arayuz/sekme-sehir.js?v=0.4.3"></script>
-<script src="oyun/arayuz/sekme-banka.js?v=0.4.3"></script>
-<script src="oyun/arayuz/egitim.js?v=0.4.3"></script>
-<script src="oyun/arayuz/ses.js?v=0.4.3"></script>
-<script src="oyun/arayuz/pencereler.js?v=0.4.3"></script>
-<script src="oyun/arayuz/icat.js?v=0.4.3"></script>
-<script src="oyun/arayuz/olaylar.js?v=0.4.3"></script>
+<script src="oyun/surum.js?v=0.4.4"></script>
+<script src="oyun/motor.js?v=0.4.4"></script>
+<script src="oyun/motor/veri.js?v=0.4.4"></script>
+<script src="oyun/motor/nakit.js?v=0.4.4"></script>
+<script src="oyun/motor/altin.js?v=0.4.4"></script>
+<script src="oyun/motor/gazete.js?v=0.4.4"></script>
+<script src="oyun/motor/hafta.js?v=0.4.4"></script>
+<script src="oyun/motor/is.js?v=0.4.4"></script>
+<script src="oyun/motor/gundelik.js?v=0.4.4"></script>
+<script src="oyun/motor/ihale.js?v=0.4.4"></script>
+<script src="oyun/motor/rakipler.js?v=0.4.4"></script>
+<script src="oyun/motor/final.js?v=0.4.4"></script>
+<script src="oyun/motor/oyuncu.js?v=0.4.4"></script>
+<script src="oyun/motor/son.js?v=0.4.4"></script>
+<script src="oyun/motor/yz.js?v=0.4.4"></script>
+<script src="oyun/saat.js?v=0.4.4"></script>
+<script src="oyun/harita.js?v=0.4.4"></script>
+<script src="oyun/ciraklik.js?v=0.4.4"></script>
+<script src="oyun/3d/three.min.js?v=0.4.4"></script>
+<script src="oyun/sehir3d.js?v=0.4.4"></script>
+<script src="oyun/sehir3d-detay.js?v=0.4.4"></script>
+<script src="oyun/arayuz.js?v=0.4.4"></script>
+<script src="oyun/arayuz/menu.js?v=0.4.4"></script>
+<script src="oyun/arayuz/ust.js?v=0.4.4"></script>
+<script src="oyun/arayuz/sekme-is.js?v=0.4.4"></script>
+<script src="oyun/arayuz/sekme-semt.js?v=0.4.4"></script>
+<script src="oyun/arayuz/sekme-dukkan.js?v=0.4.4"></script>
+<script src="oyun/arayuz/sekme-sehir.js?v=0.4.4"></script>
+<script src="oyun/arayuz/sekme-banka.js?v=0.4.4"></script>
+<script src="oyun/arayuz/egitim.js?v=0.4.4"></script>
+<script src="oyun/arayuz/ses.js?v=0.4.4"></script>
+<script src="oyun/arayuz/pencereler.js?v=0.4.4"></script>
+<script src="oyun/arayuz/icat.js?v=0.4.4"></script>
+<script src="oyun/arayuz/hayal.js?v=0.4.4"></script>
+<script src="oyun/arayuz/olaylar.js?v=0.4.4"></script>
 </body>
 </html>

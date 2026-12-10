@@ -38,7 +38,7 @@
     const D = mk ? mk.D : sec.base * (sec.pref[d.id] || 1) * eraMult(sec, g.t) * d.traffic;
     const n = g.shops.filter(s => s.district === d.id && s.sector === sec.id).length;
     const sold = Math.min(sec.cap * staff, D / (n + 1 + W0));
-    return sold * (sec.ref - sec.unit) - rentOf(g, d) * sec.rentF - staff * d.wage;
+    return sold * (sec.ref - sec.unit) - rentOf(g, d) * sec.rentF - staff * d.wage * (sec.wageF || 1);
   }
 
   function expectedDemand(g, did, sid) {

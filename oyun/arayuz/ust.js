@@ -35,6 +35,7 @@
     const shiftNew = U.mode === 'canli' && !!M.shiftToday(w);
     const jb = $('#tabs button[data-tab="is"]'); jb.innerHTML = 'İş' + ((!M.shopsOf(w, 'p').length && !p.job && w.jobs.length) || shiftNew ? '<span class="dot" aria-label="' + (shiftNew ? 'iş yerinde yeni durum' : 'ilan var') + '"></span>' : '');
     const gb = $('#tabs button[data-tab="gazete"]'); gb.innerHTML = 'Gazete' + (U.paperUnread(w) ? '<span class="dot" aria-label="yeni sayı"></span>' : '');
+    if (U.yzUst) U.yzUst(w);
     const tbar = $('#tabs'), tsel = tbar.querySelector('[aria-selected="true"]');
     if (tsel) { const rr = tsel.getBoundingClientRect(), tr = tbar.getBoundingClientRect(); if (rr.left < tr.left || rr.right > tr.right) tbar.scrollLeft += rr.left - tr.left - 12; }
   }

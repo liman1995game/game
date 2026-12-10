@@ -8,6 +8,9 @@
   const { C, D, M, QN, S, W, esc, fmt, insideSvg, money, pc1, scaleBox, secIcon, sgn, tl2 } = U;
   Object.assign(U, { tabDukkan, tillShown, cashLine, realOf, tenderCard, tabSoz });
 
+  /* yapay zekâ kartının kendi ayar adı (örneğin fiyat yerine "Bardak fiyatı") */
+  const et = (sec, k, d) => (sec.yz && sec.yz.etiket && sec.yz.etiket[k]) || d;
+
   const plRow = (label, v, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + label + '</td><td class="num ' + (v < 0 ? 'neg' : '') + '">' + money(v) + '</td></tr>';
 
   function tabDukkan() {
@@ -44,11 +47,12 @@
         h += '<p style="margin:6px 0"><b>Açık ihalede.</b> ' + (a.highFirm ? 'En yüksek teklif <b class="num">' + money(a.high) + '</b> (' + esc(a.bids[0].firm) + ')' : 'Henüz teklif yok') + ', ' + Math.max(0, a.ends - w.t) + ' hafta kaldı. Varlıklar donduruldu.</p>';
         if (a.bids.length) h += '<div class="note">' + a.bids.slice(0, 4).map(b => esc(b.firm) + ': ' + money(b.amount) + (b.ext ? ' (son dakika, süre uzadı)' : '')).join('; ') + '</div>';
       } else {
-        h += '<div class="ctrls"><div><span class="lbl">Fiyat (piyasa ' + tl2(sec.ref) + ')</span><div class="step"><button data-act="pr" data-id="' + s.id + '" data-v="-1" data-k="pr-' + s.id + '-m" aria-label="Fiyatı düşür">−</button><b class="num">' + tl2(s.price) + '</b><button data-act="pr" data-id="' + s.id + '" data-v="1" data-k="pr-' + s.id + '-p" aria-label="Fiyatı artır">+</button></div></div>';
-        h += '<div><span class="lbl">Personel (kişi başı ' + fmt(sec.cap) + ' müşteri/hf)</span><div class="step"><button data-act="st" data-id="' + s.id + '" data-v="-1" data-k="st-' + s.id + '-m" aria-label="Personel azalt">−</button><b class="num">' + s.staff + ' kişi</b><button data-act="st" data-id="' + s.id + '" data-v="1" data-k="st-' + s.id + '-p" aria-label="Personel artır">+</button></div></div>';
-        h += '<div><span class="lbl">Kalite</span><div class="qseg">' + [1, 2, 3].map(q => '<button data-act="q" data-id="' + s.id + '" data-v="' + q + '" data-k="q-' + s.id + '-' + q + '" aria-pressed="' + (s.quality === q) + '">' + QN[q] + '</button>').join('') + '</div></div></div>';
+        h += '<div class="ctrls"><div><span class="lbl">' + esc(et(sec, 'fiyat', 'Fiyat')) + ' (piyasa ' + tl2(sec.ref) + ')</span><div class="step"><button data-act="pr" data-id="' + s.id + '" data-v="-1" data-k="pr-' + s.id + '-m" aria-label="Fiyatı düşür">−</button><b class="num">' + tl2(s.price) + '</b><button data-act="pr" data-id="' + s.id + '" data-v="1" data-k="pr-' + s.id + '-p" aria-label="Fiyatı artır">+</button></div></div>';
+        h += '<div><span class="lbl">' + esc(sec.yz ? sec.yz.rol : 'Personel') + ' (kişi başı ' + fmt(sec.cap) + (sec.yz && sec.yz.model === 'sozlesme' ? ' birim' : ' müşteri') + '/hf' + (sec.wageF > 1 ? ', ücret ×' + String(sec.wageF).replace('.', ',') : '') + ')</span><div class="step"><button data-act="st" data-id="' + s.id + '" data-v="-1" data-k="st-' + s.id + '-m" aria-label="Personel azalt">−</button><b class="num">' + s.staff + ' kişi</b><button data-act="st" data-id="' + s.id + '" data-v="1" data-k="st-' + s.id + '-p" aria-label="Personel artır">+</button></div></div>';
+        h += '<div><span class="lbl">' + esc(et(sec, 'kalite', 'Kalite')) + '</span><div class="qseg">' + [1, 2, 3].map(q => '<button data-act="q" data-id="' + s.id + '" data-v="' + q + '" data-k="q-' + s.id + '-' + q + '" aria-pressed="' + (s.quality === q) + '">' + QN[q] + '</button>').join('') + '</div></div></div>';
         h += '<div class="acts"><button class="btn alt sm" data-act="auc" data-id="' + s.id + '" data-k="auc-' + s.id + '">Açık ihaleye çıkar</button><button class="btn alt sm" data-act="close" data-id="' + s.id + '" data-k="close-' + s.id + '">' + (U.confirmClose === s.id ? 'Emin misin? Ekipman yarı fiyatına gider' : 'Kapat') + '</button></div>';
       }
+      if (U.mudKutu) h += U.mudKutu(w, s, sec);
       h += '</div>';
     });
     return h;

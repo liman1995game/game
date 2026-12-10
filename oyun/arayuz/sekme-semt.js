@@ -44,8 +44,8 @@
     const tds = w.tenders.filter(td => td.district === d.id && (td.state === 'open' || (td.state === 'renewal' && td.owner === 'p')));
     if (tds.length) h += '<h3>Bu semtteki ihaleler</h3>' + tds.map(U.tenderCard).join('');
     if (U.mode === 'canli') {
-      h += '<h3>Kendi sektörünü icat et</h3>';
-      h += U.sample ? '<p class="note">Aklındaki işi yaz; AI onu oyunun şemasına çevirir, kural motoru dengeler. Bu sezon ' + w.inventQuota + ' hakkın var.</p><button class="btn alt" data-act="inv"' + (w.inventQuota <= 0 ? ' disabled' : '') + '>Yeni iş icat et</button>' : '<p class="note">AI ile icat şimdilik sadece Claude içindeki önizlemede çalışır; hesap sistemiyle birlikte gelecek.</p>';
+      h += '<h3>Aklındaki işi kur</h3>';
+      h += U.sample && U.tabHayal ? '<p class="note">Ne açmak istediğini yaz; yapay zekâ işin pazarını ve dönemdeki seyrini tasarlar, motor sayıları denetler. Bu sezon ' + (w.yz ? w.yz.kartHak : 8) + ' yeni kart hakkın var.</p><button class="btn alt" data-yz="kart" data-k="yz-semt-kart">Yeni iş kur</button>' : '<p class="note">Yapay zekâyla yeni iş kurmak şimdilik yalnız Claude içindeki önizlemede çalışır; hesap sistemiyle birlikte gelecek.</p>';
     }
     return h;
   }
