@@ -26,6 +26,15 @@ Geçti/kaldı verir, kalırsa 1 koduyla çıkar. Kontrol ettikleri:
 - (0.4.2) ek iş panosu her gün dolu, iş süresi dolunca ödüyor, günlük sınır işliyor; dükkân açınca pano kapanıyor
 - (0.4.2) iş yerinde günde bir durum çıkıyor, cevaplanınca o gün kapanıyor; 0.4.1 kaydı işle birlikte açılıyor
 
+## 1b. Yapay zekâ deneyimi (0.4.4)
+
+```
+node test/t7_yz.js        # motor/yz.js: kart kırpma, hayal yolu, müdavimler, köşe, kayıt, saatlik = haftalık
+python3 test/ui_yz.py     # sahte yapay zekâyla Hayal → kart → dükkân → müdavim → köşe (ekranlar /tmp/liman_yz/)
+```
+
+Gerçek yapay zekâ yalnız Claude önizlemesinde çalışır; bu testler cevapları taklit eder.
+
 ## 2. Denge raporları (Node, sayı yazar)
 
 Bunlar geçti/kaldı vermez, sayı basar. Denge değişikliğinden önce ve sonra çalıştırıp çıktıları karşılaştır.
