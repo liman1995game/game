@@ -2,6 +2,10 @@
 
 Oyun menüsünün altında hangi sürümün açık olduğu yazar ("Sürüm 0.3.0"). Yayındaki sürümü buradan kontrol edebilirsin.
 
+## 0.4.3 · Sezon 1 açılışı (10 Aralık 2026)
+
+- Sezon 10 Aralık 2026 15:00'te (Türkiye saati) başlıyor
+
 ## 0.4.2 · Yevmiye, ek işler, okunur gece, Çarşı'da ultra detay (9 Aralık 2026)
 
 - Sözleşmeli işte maaş artık yevmiye olarak her oyun günü 00:00'da yatıyor (gerçek saatle yaklaşık 45 dakikada bir).

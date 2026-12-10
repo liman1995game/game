@@ -22,7 +22,7 @@ window.LIMAN = window.LIMAN || {};   // bu satıra dokunma
 */
 
 LIMAN.ayarlar = {
-  sezonBaslangic: '2026-12-08T09:00:00+03:00', // 1. sezonun başladığı an (Türkiye saati)
+  sezonBaslangic: '2026-12-10T15:00:00+03:00', // 1. sezonun başladığı an (Türkiye saati)
   sezonGun: 91,           // bir sezon kaç gerçek gün sürer (91 gün = 13 hafta ≈ 3 ay)
   baslangicYili: 1995,    // oyun takvimi bu yılın 1 Ocak'ında başlar
   yilSayisi: 8,           // bir sezon kaç oyun yılı sürer (1995-2002)
